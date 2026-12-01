@@ -1,4 +1,4 @@
-param([switch]$SetupOnly)
+param([switch]$SetupOnly, [switch]$Console)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $root = $PSScriptRoot
@@ -62,7 +62,8 @@ try {
     }
     Write-Host '[Ready] Dependencies installed. Analysis works offline.'
     if ($SetupOnly) { exit 0 }
-    Invoke-Native $python @('-B',$main)
+    $entry = if ($Console) { $main } else { Join-Path $root 'local_gui.py' }
+    Invoke-Native $python @('-B',$entry)
     exit $LASTEXITCODE
 } catch {
     Write-Host ('STARTUP FAILED: ' + $_.Exception.Message) -ForegroundColor Red

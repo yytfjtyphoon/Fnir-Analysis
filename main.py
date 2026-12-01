@@ -108,7 +108,7 @@ def interactive_config(input_dir: Path) -> dict:
         raise ValueError('Each selected group needs at least two files. Add the missing file or choose different groups.')
     config = {**DEFAULTS, 'groups': selected}
     config['age'] = ask('Age in years for DPF / DPF 年齡（歲）', 7, bounded_number())
-    config['mrs'] = ask('Signal / 訊號 (1=HbO, 2=HbR, 3=HbT)', 1, bounded_number(1, 3, True))
+    config['mrs'] = ask('Chromophore / 血紅蛋白類型 (1=HbO, 2=HbR, 3=HbT)', 1, bounded_number(1, 3, True))
     def connections(value):
         pairs = parse_connections(value)
         if pairs != 'all' and max(max(p) for p in pairs) > min(len(g['files']) for g in selected):

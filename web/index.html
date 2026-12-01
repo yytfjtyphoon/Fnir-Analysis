@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fNIRS · 本地分析</title>
+<style>
+:root{color-scheme:light;--ink:#18343d;--muted:#637782;--line:#dce5e9;--accent:#087f83;--bg:#f3f6f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}button,input,select{font:inherit}button{cursor:pointer;background:white;color:var(--ink);border:1px solid #cbd8dd;border-radius:7px;padding:8px 15px;white-space:nowrap}button:hover{border-color:var(--accent);color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--accent);color:white;border-color:var(--accent)}.primary:hover{color:white;background:#06696d}.quiet{border-color:transparent;background:transparent;color:var(--muted)}.danger{color:#b04340}input,select{border:1px solid #cbd8dd;border-radius:6px;padding:8px 10px;background:white;color:var(--ink)}input:focus,select:focus,button:focus-visible{outline:2px solid #66bcbf;outline-offset:2px}input[type=checkbox]{accent-color:var(--accent)}
+header{background:#fff;border-bottom:1px solid var(--line)}.bar{max-width:1120px;margin:auto;padding:17px 28px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:20px;font-weight:700;letter-spacing:-.5px}.brand span{font-weight:400;color:var(--muted);font-size:14px;margin-left:13px}.badge{color:#14776e;background:#e9f5f0;border-radius:20px;padding:5px 12px;font-size:12px}.wrap{max-width:1120px;margin:26px auto;padding:0 28px 40px}h1{font-size:26px;margin:0 0 5px;letter-spacing:-.7px}h2{font-size:17px;margin:0 0 10px}p{margin:6px 0 18px}.muted,small{color:var(--muted)}.steps{display:flex;gap:9px;margin:22px 0}.step{flex:1;text-align:left;background:transparent;border:0;border-bottom:3px solid #d9e3e7;border-radius:0;padding:10px 2px;color:var(--muted)}.step.active{color:var(--accent);border-color:var(--accent);font-weight:700}.step b{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#e0e9ec;margin-right:8px;font-size:12px}.step.active b{background:var(--accent);color:white}.panel,.group{background:#fff;border:1px solid var(--line);border-radius:10px;margin:14px 0;padding:20px 22px}.group-head,.actions,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.group-head{margin-bottom:15px}.group-name{font-weight:700;font-size:16px;width:260px;max-width:45vw}.tools{display:flex;gap:6px;align-items:center}.group table,.review{width:100%;border-collapse:collapse;text-align:left}th{font-size:12px;color:var(--muted);font-weight:500;background:#f7fafb}td,th{padding:10px 12px;border-bottom:1px solid #edf1f3}tr:last-child td{border-bottom:0}.signal{font-weight:600;width:110px;color:var(--accent)}.filename{word-break:break-all}.file-hint{font-size:12px;color:var(--muted)}.row-tools{text-align:right;width:225px}.row-tools button{padding:4px 9px;margin-left:3px}.add{width:100%;border:1px dashed #9bb4bd;background:transparent;margin-top:4px}.actions{margin:20px 0}.note{border-left:3px solid #56a9aa;background:#edf7f6;padding:10px 15px;color:#355c63;border-radius:0 7px 7px 0;margin:14px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px}.field{display:flex;flex-direction:column;gap:5px}.field input,.field select{width:100%}.field small{font-size:12px}.pairs{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.pair{padding:8px 13px;border:1px solid var(--line);border-radius:6px}.pair input{margin-right:7px}details{border-top:1px solid var(--line);padding-top:15px;margin-top:20px}summary{cursor:pointer;color:var(--muted);margin-bottom:14px}#message{display:none;padding:12px 16px;border:1px solid #eed4ae;background:#fff7e9;color:#83561c;border-radius:8px;white-space:pre-wrap;margin-bottom:15px}.review{font-size:13px}.review caption{text-align:left;font-weight:700;margin:6px 0 12px}.stats{display:flex;gap:38px;margin:15px 0 20px}.stats strong{font-size:27px;display:block}.log{background:#172d36;color:#d2e5e9;padding:18px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:310px;overflow:auto;font:12px/1.7 Consolas,monospace}.status{font-size:19px;font-weight:700}.success{color:#087d66}.error{color:#ae4940}[hidden]{display:none!important}.spin{display:inline-block;width:14px;height:14px;border:2px solid #b5dada;border-top-color:#087f83;border-radius:50%;animation:spin 1s linear infinite;margin-right:8px}@keyframes spin{to{transform:rotate(360deg)}}footer{color:var(--muted);font-size:12px;border-top:1px solid var(--line);margin-top:28px;padding-top:14px}
+@media(max-width:720px){.wrap{padding:0 14px 25px}.bar{padding:14px}.brand span{display:none}.group,.panel{padding:14px}.group-head{align-items:flex-start;flex-wrap:wrap}.tools{flex-wrap:wrap}.grid{grid-template-columns:1fr}.row-tools{width:auto}.row-tools button{padding:3px 5px}.signal{width:75px}td,th{padding:8px 5px}.step{font-size:12px}.step b{margin-right:3px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand">fNIRS <span>Hyperscanning · 本地分析</span></div><div class="tools"><span class="badge">仅在本机运行</span><button class="quiet" id="quit">退出程序</button></div></div></header>
+<main class="wrap">
+<h1>将记录组织成 Group 和 Signal</h1>
+<p class="muted">一组同步记录 = 一个 Group；组内每位参与者的一份文件 = 一个 Signal（Input）。</p>
+<nav class="steps"><button class="step active" data-step="0"><b>1</b>选择文件与分组</button><button class="step" data-step="1"><b>2</b>配对与分析参数</button><button class="step" data-step="2"><b>3</b>运行与结果</button></nav>
+<div id="message" role="alert"></div>
+<section id="files-page">
+<div class="row"><h2>输入记录</h2><button id="scan">导入 input 文件夹</button></div>
+<div id="groups"></div><button id="add-group" class="add">＋ 新增 Group</button>
+<div class="note">可在每组一次选择多份文件，再用 ↑ ↓ 调整 Input 编号。相同 Input 编号应在各组中代表相同角色；文件必须事先同步。</div>
+<div class="actions"><small id="counts"></small><button class="primary" id="next">下一步：选择配对 →</button></div>
+</section>
+<section id="settings-page" hidden>
+<div class="panel"><h2>Signal 配对 / Connections</h2><label><input type="checkbox" id="all-pairs" checked> 分析每组内的所有配对</label><p class="muted" style="font-size:12px;margin:7px 0">配对只发生在同一 Group 内。指定配对时，Input 编号必须在每个 Group 中存在。</p><div class="pairs" id="pairs"></div></div>
+<div class="panel"><h2>分析参数</h2><div class="grid">
+<label class="field">年龄 / Age（岁）<input id="age" type="number" min="0" step="any" value="7"><small>用于原始光强的 DPF 计算。</small></label>
+<label class="field">血红蛋白类型 / Chromophore<select id="mrs"><option value="1">HbO · 氧合血红蛋白</option><option value="2">HbR · 脱氧血红蛋白</option><option value="3">HbT · 总血红蛋白</option></select><small>此项不同于文件的 Signal / Input 编号。</small></label>
+<label class="field">通道 / Channels<input id="channels" value="all" placeholder="all 或 1,2,5 或 1-5"><small>所选通道会组成跨参与者的全部通道对。</small></label>
+<label class="field">分析内容<select id="foi"><option value="true">IBC + FOI（长通道减短通道）</option><option value="false">仅 IBC（跨脑相干性）</option></select><small>FOI 需要同光源匹配的长、短通道。</small></label>
+</div><details><summary>进阶参数</summary><div class="grid">
+<label class="field">最低频率 / Min Hz<input id="minFreq" type="number" step="any" value="0.0099"></label><label class="field">最高频率 / Max Hz<input id="maxFreq" type="number" step="any" value="2.01"></label>
+<label class="field">首尾各裁剪 / Trim seconds<input id="trimSeconds" type="number" min="0" step="any" value="0"></label><label class="field">FOI 抽样次数 / Repetitions<input id="permutations" type="number" min="0" value="500"></label><label class="field">随机种子 / Seed<input id="seed" type="number" min="0" value="42"></label>
+</div></details></div>
+<div class="panel"><table class="review"><caption>开始前核对：Group → Signal → 文件</caption><thead><tr><th>Group</th><th>Signal</th><th>文件名</th></tr></thead><tbody id="review"></tbody></table></div>
+<div class="actions"><button id="back">← 返回修改文件</button><button class="primary" id="run">开始分析</button></div>
+</section>
+<section id="result-page" hidden><div class="panel"><div id="status" class="status">尚未开始分析</div><p id="result-detail" class="muted">配置文件和参数后，点击“开始分析”。</p><div id="stats" class="stats"></div><div id="warnings" class="note" hidden></div><pre id="log" class="log" hidden></pre><div class="actions"><button id="edit">返回设置</button><button id="open-output">打开 output 文件夹</button></div></div></section>
+<footer>所选文件会复制到本机 input/.gui；源文件不变，结果保存至 output。请保持启动窗口开启，完成后点击“退出程序”。</footer>
+</main>
+<script>
+'use strict';
+const TOKEN='__LOCAL_TOKEN__';
+const $=id=>document.getElementById(id);
+let groups=[],busy=false,uploading=false,step=0,pollTimer=null;
+const uid=()=>crypto.randomUUID();
+const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function message(text=''){ $('message').textContent=text;$('message').style.display=text?'block':'none'; }
+async function api(path,options={}){
+ const res=await fetch(path,{...options,headers:{'X-Local-Token':TOKEN,...options.headers}});
+ const data=await res.json();if(!res.ok)throw Error(data.error||'操作失败');return data;
+}
+function newGroup(name){let i=1;while(groups.some(g=>g.name===`Group_${i}`))i++;return{id:uid(),name:name||`Group_${i}`,files:[null,null]};}
+function renderGroups(){
+ $('groups').innerHTML=groups.map(g=>`<article class="group" data-id="${g.id}"><div class="group-head"><input class="group-name" aria-label="Group 名称" value="${escapeHtml(g.name)}"><div class="tools"><button data-action="batch">选择多份文件</button><button data-action="add">＋ Signal</button><button class="quiet danger" data-action="remove-group">删除组</button></div></div><table><thead><tr><th>Signal</th><th>本地文件</th><th></th></tr></thead><tbody>${g.files.map((f,i)=>`<tr><td class="signal">Input_${i+1}</td><td class="filename">${f?escapeHtml(f.name):'<span class="muted">尚未选择文件</span>'}</td><td class="row-tools"><button data-action="pick" data-index="${i}">${f?'更换':'选择文件'}</button><button data-action="up" data-index="${i}" title="上移，改为前一个 Input" ${i===0?'disabled':''}>↑</button><button data-action="down" data-index="${i}" title="下移，改为后一个 Input" ${i===g.files.length-1?'disabled':''}>↓</button><button class="quiet danger" data-action="remove" data-index="${i}" title="移除这个 Signal">×</button></td></tr>`).join('')}</tbody></table></article>`).join('');
+ $('counts').textContent=`${groups.length} 个 Group · ${groups.reduce((n,g)=>n+g.files.filter(Boolean).length,0)} 份已选文件`;
+ document.querySelectorAll('#files-page button,#files-page input').forEach(el=>{if(busy||uploading)el.disabled=true;});
+ $('next').disabled=$('scan').disabled=$('add-group').disabled=busy||uploading;
+}
+function validateGroups(){
+ if(!groups.length)throw Error('请至少添加一个 Group。');const names=new Set();
+ for(const g of groups){g.name=g.name.trim();if(!g.name||names.has(g.name))throw Error('Group 名称不能为空或重复。');names.add(g.name);
+ if(g.files.length<2||g.files.some(f=>!f))throw Error(`${g.name}：至少需要两个 Signal，每行均须选择文件。`);
+ const paths=g.files.map(f=>f.path);if(new Set(paths).size!==paths.length)throw Error(`${g.name} 中存在重复文件。`);}
+}
+function renderSettings(){
+ const count=Math.min(...groups.map(g=>g.files.length));
+ const checked=new Set([...document.querySelectorAll('#pairs input:checked')].map(el=>el.value));
+ let html='';for(let i=1;i<=count;i++)for(let j=i+1;j<=count;j++)html+=`<label class="pair"><input type="checkbox" value="${i}-${j}" ${checked.has(`${i}-${j}`)?'checked':''}>Input_${i} ↔ Input_${j}</label>`;
+ $('pairs').innerHTML=html;togglePairs();
+ $('review').innerHTML=groups.flatMap(g=>g.files.map((f,i)=>`<tr><td>${escapeHtml(g.name)}</td><td>Input_${i+1}</td><td>${escapeHtml(f.name)}</td></tr>`)).join('');
+}
+function showStep(next){
+ if(uploading)return;if(busy&&next!==2)return;
+ try{if(next===1){validateGroups();renderSettings();}message();step=next;
+ ['files-page','settings-page','result-page'].forEach((id,i)=>$(id).hidden=i!==next);
+ document.querySelectorAll('[data-step]').forEach(el=>el.classList.toggle('active',Number(el.dataset.step)===next));
+ }catch(e){message(e.message);}
+}
+function togglePairs(){ $('pairs').hidden=$('all-pairs').checked; }
+function chooseFiles(group,index=null){
+ const picker=document.createElement('input');picker.type='file';picker.accept='.nirs,.mat';picker.multiple=index===null;
+ picker.onchange=async()=>{
+  const selected=[...picker.files];if(!selected.length)return;uploading=true;renderGroups();message(`正在导入 ${selected.length} 份文件到本机…`);
+  try{for(const file of selected){
+   if(!/\.(nirs|mat)$/i.test(file.name))throw Error('仅支持 .nirs 和 .mat 文件。');
+   if(group.files.some((f,i)=>i!==index&&f&&f.name===file.name))throw Error(`${group.name} 已有同名文件 ${file.name}，请核对后再添加。`);
+   const imported=await api('/api/import',{method:'POST',headers:{'X-Filename':encodeURIComponent(file.name),'Content-Type':'application/octet-stream'},body:file});
+   if(index!==null)group.files[index]=imported;else{const empty=group.files.indexOf(null);if(empty>=0)group.files[empty]=imported;else group.files.push(imported);}
+  }message();}catch(e){message(e.message);}finally{uploading=false;renderGroups();}
+ };picker.click();
+}
+$('groups').addEventListener('input',e=>{if(e.target.classList.contains('group-name'))groups.find(g=>g.id===e.target.closest('[data-id]').dataset.id).name=e.target.value;});
+$('groups').addEventListener('click',e=>{
+ const button=e.target.closest('[data-action]');if(!button||busy||uploading)return;
+ const group=groups.find(g=>g.id===button.closest('[data-id]').dataset.id),i=Number(button.dataset.index);
+ switch(button.dataset.action){
+ case'batch':chooseFiles(group);return;case'pick':chooseFiles(group,i);return;case'add':group.files.push(null);break;
+ case'remove-group':groups=groups.filter(g=>g!==group);break;case'remove':group.files.splice(i,1);break;
+ case'up':[group.files[i-1],group.files[i]]=[group.files[i],group.files[i-1]];break;
+ case'down':[group.files[i+1],group.files[i]]=[group.files[i],group.files[i+1]];break;}
+ // A changed Input ordering changes the meaning of all explicit pair selections.
+ $('pairs').innerHTML='';$('all-pairs').checked=true;renderGroups();
+});
+$('add-group').onclick=()=>{groups.push(newGroup());renderGroups();};
+$('scan').onclick=async()=>{try{const found=await api('/api/input');if(!found.length)throw Error('input 中没有可导入的文件。也可直接点击“选择文件”。');groups=found.map(g=>({id:uid(),name:g.name==='(input root)'?'Group_1':g.name,files:g.files.map(path=>({path,name:path.split('/').pop()}))}));$('pairs').innerHTML='';$('all-pairs').checked=true;renderGroups();message();}catch(e){message(e.message);}};
+$('next').onclick=()=>showStep(1);$('back').onclick=()=>showStep(0);$('edit').onclick=()=>showStep(1);
+document.querySelectorAll('[data-step]').forEach(el=>el.onclick=()=>showStep(Number(el.dataset.step)));
+$('all-pairs').onchange=togglePairs;
+function indices(text){
+ if(text.trim().toLowerCase()==='all')return'all';const result=new Set();
+ for(const item of text.trim().split(/[,，\s]+/)){if(!/^\d+(-\d+)?$/.test(item))throw Error('通道请输入 all、1,2,5 或 1-5。');const [a,b=a]=item.split('-').map(Number);if(a<1||b<a||b-a>10000)throw Error('通道编号须为从 1 开始的正整数。');for(let i=a;i<=b;i++)result.add(i);}
+ return[...result].sort((a,b)=>a-b);
+}
+function config(){
+ validateGroups();const result={groups:groups.map(g=>({name:g.name,files:g.files.map(f=>f.path)})),channels:indices($('channels').value),foi:$('foi').value==='true'};
+ for(const key of ['age','mrs','minFreq','maxFreq','trimSeconds','permutations','seed']){if(!$(key).value.trim())throw Error('请完整填写分析参数。');result[key]=Number($(key).value);if(!Number.isFinite(result[key]))throw Error('参数必须是有效数字。');}
+ result.connections=$('all-pairs').checked?'all':[...document.querySelectorAll('#pairs input:checked')].map(el=>el.value.split('-').map(Number));
+ if(Array.isArray(result.connections)&&!result.connections.length)throw Error('请至少勾选一个 Signal 配对。');return result;
+}
+function renderJob(job){
+ busy=job.state==='running';$('run').disabled=busy;$('edit').disabled=busy;$('quit').disabled=busy||uploading;
+ const states={idle:'尚未开始分析',running:'正在分析，请保持启动窗口开启',finished:'分析完成',failed:'分析失败，请查看下方原因'};
+ $('status').className='status '+(job.state==='finished'?'success':job.state==='failed'?'error':'');
+ $('status').innerHTML=(busy?'<span class="spin"></span>':'')+states[job.state];
+ $('result-detail').textContent=job.result?`结果文件：output/${job.result}`:busy?'正在本机计算 IBC / FOI，文件不会上传至云端。':'配置文件和参数后，点击“开始分析”。';
+ const s=job.summary;$('stats').innerHTML=s?`<div><strong>${s.groups}</strong><small>已完成 Group</small></div><div><strong>${s.records}</strong><small>IBC 曲线</small></div><div><strong style="font-size:20px">${escapeHtml(s.foi||'—')}</strong><small>FOI 状态</small></div>`:'';
+ const notes=s?[...(s.warnings||[]),...(s.error?[s.error]:[])]:[];$('warnings').hidden=!notes.length;$('warnings').textContent=notes.join('\n');
+ $('log').hidden=!job.lines.length;$('log').textContent=job.lines.join('\n');$('log').scrollTop=$('log').scrollHeight;
+}
+async function poll(){try{const job=await api('/api/status');renderJob(job);if(job.state==='running')pollTimer=setTimeout(poll,1000);}catch(e){message('无法连接本地程序。请检查启动窗口是否仍然打开。');}}
+$('run').onclick=async()=>{try{const body=config();$('run').disabled=true;await api('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});busy=true;showStep(2);clearTimeout(pollTimer);await poll();}catch(e){$('run').disabled=false;message(e.message);}};
+$('open-output').onclick=async()=>{try{await api('/api/open-output',{method:'POST'});}catch(e){message(e.message);}};
+$('quit').onclick=async()=>{if(busy||uploading)return;try{await api('/api/quit',{method:'POST'});clearTimeout(pollTimer);document.body.innerHTML='<main class="wrap"><h1>本地程序已退出</h1><p>可以关闭此页面。输入副本保留在 input，结果保留在 output。</p></main>';}catch(e){message(e.message);}};
+groups.push(newGroup());renderGroups();
+api('/api/status').then(job=>{renderJob(job);if(job.state!=='idle'){showStep(2);if(busy)pollTimer=setTimeout(poll,1000);}}).catch(e=>message(e.message));
+window.addEventListener('beforeunload',e=>{if(busy||uploading){e.preventDefault();e.returnValue='';}});
+</script>
+</body></html>

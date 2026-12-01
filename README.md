@@ -1,8 +1,8 @@
-# fNIRS Hyperscanning CLI
+# fNIRS Hyperscanning · 本地 GUI / CLI
 
-从本地 `.nirs` / Homer `.mat` 文件计算跨参与者通道相干性（IBC）和感兴趣频段（FOI），把结果保存为 JSON。Windows 用户可双击 `Run-FNIRS.bat`，在命令行窗口完成设置。
+从本地 `.nirs` / Homer `.mat` 文件计算跨参与者通道相干性（IBC）和感兴趣频段（FOI），把结果保存为 JSON。Windows 用户双击 `Run-FNIRS.bat`，即可在本地网页 GUI 选择文件、设置 Group / Signal 并开始分析。
 
-分析代码来自 `fnir-backend` 的 hyperscanning 任务流程。项目可独立运行，不需要原网站、账号、数据库或 OSS 服务。数值算法放在 `fhsf/`，命令行及本地文件调度放在 `main.py`、`pipeline.py`。
+分析代码来自 `fnir-backend` 的 hyperscanning 任务流程。项目可独立运行，不需要原网站、账号、数据库或 OSS 服务。数值算法放在 `fhsf/`，命令行及本地文件调度放在 `main.py`、`pipeline.py`。GUI 使用 Python 标准库启动仅监听 `127.0.0.1` 的本地服务，网页不加载外部资源。
 
 ## 需要安装什么
 
@@ -18,15 +18,39 @@ BAT 会自动创建项目专用的 `.venv` 并安装上述依赖。**BAT 不负�
 ## 快速开始
 
 1. 解压或克隆本项目到本地普通文件夹，例如 `C:\fnirs-cli`。
-2. 将同一次同步记录的至少两个人的文件放进 `input`。
-3. 双击 **`Run-FNIRS.bat`**。首次安装依赖可能需要几分钟。
-4. 按窗口提示选择 Group、年龄、HbO/HbR/HbT、Input 配对、通道及是否执行 FOI。
-5. 按 Enter 使用默认值，确认开始后等待 `FINISHED`。
-6. 在 **`output/result_日期_时间_随机编号.json`** 查看结果。
+2. 双击 **`Run-FNIRS.bat`**。首次安装依赖可能需要几分钟，随后自动打开本地网页；如浏览器未打开，可复制启动窗口中的本地网址。
+3. 在 Group 中点击 **选择多份文件**，或逐行选择文件；每组至少两份同步记录。需要更多组时点击 **新增 Group**。
+4. 点击 **下一步**，选择配对、年龄、HbO/HbR/HbT、通道和是否执行 FOI；核对文件表后点击 **开始分析**。
+5. 页面显示运行日志、完成状态及结果文件名。点击 **打开 output 文件夹** 查看 JSON。
+6. 分析结束后点击页面右上角 **退出程序**，再关闭浏览器及启动窗口。
 
-运行时保持窗口打开。输入 `q` 可以退出交互，计算期间按 Ctrl+C 可以中断。程序不会修改或删除 `input` 文件，也不会覆盖上一次的结果。
+分析期间保持启动窗口开启。关闭网页不会停止后台任务，重新打开同一网址可查看状态；未提交的分组草稿不跨页面刷新保存。请不要强行关闭启动窗口，否则当前分析可能中断，已有检查点可能仍显示 `running`。
 
-## input 如何摆放
+如需原来的命令行交互，双击 **`Run-Console.bat`**；该模式仍从 `input` 自动发现文件。输入 `q` 退出交互，Ctrl+C 中断计算。所有模式都不会修改源文件或覆盖上一次结果。
+
+## Group 和 Signal 如何指定
+
+- **Group**：一组同步采集的记录，例如 `CH004`、`CH005`。名称可编辑，须非空且互不重复。Group 仅用于组织和汇总记录，不代表系统会进行组间差异检验。
+- **Signal**：组内一份输入文件，依次编号 `Input_1`、`Input_2`……。它不同于 HbO/HbR/HbT；后者在参数页称为 **Chromophore / 血红蛋白类型**。
+- 批量选文件后，界面明确显示文件对应的 Input。使用 **↑ / ↓** 调整顺序；可以逐行更换文件、增加或移除 Signal。编号随行顺序变化，不需要手动输入编号。
+- 各组相同 Input 编号应代表相同角色或位置。例如 `Input_1=母亲`、`Input_2=婴儿`，就应在每组保持这个顺序。
+- 配对在**同组内部**执行。勾选 `Input_1 ↔ Input_2` 时会应用于每个组；不同组人数不同时，仅显示所有组共同存在的编号。选择“所有配对”则各组分别计算该组全部人员对。
+- 运行前的核对表显示 **Group → Signal → 文件名**；结果 `groups[].signals` 保留相同对应关系。参数中的 `groups[].files` 数组顺序就是 Signal 顺序。
+
+示例：
+
+| Group | Signal | 文件 |
+|---|---|---|
+| CH004 | Input_1 | CH004_subj1_001.nirs |
+| CH004 | Input_2 | CH004_subj2_001.nirs |
+| CH005 | Input_1 | CH005_subj1_001.nirs |
+| CH005 | Input_2 | CH005_subj2_001.nirs |
+
+GUI 可直接选择电脑上任意位置的本地文件，无需预先整理文件夹。文件会复制到项目 `input/.gui/唯一目录/原文件名`，每份独立保存，同名文件不会覆盖。文件选择只把数据送到本机 `127.0.0.1`，不上传云端。单文件上限 2 GB；同一 Group 不接受重复文件名，以便核对。移除 Signal 仅移除当前分组关系，导入副本仍留在 `input/.gui`，需清理时可在所有分析结束后手动删除。
+
+已经按下文整理好 `input` 的用户，可点击 **导入 input 文件夹** 填充界面（会替换当前分组草稿）；`.gui` 隐藏目录不会被自动扫描。随后仍可改名和调整 Input 顺序。
+
+## 文件夹导入 / 命令行：input 如何摆放
 
 单组：直接把文件放在 `input` 根目录。
 
@@ -59,13 +83,13 @@ input/
 - 同组文件应事先完成时间同步，采样率和通道布局一致。程序检查采样间隔、采样率、通道范围等；**不自动根据触发器对齐，也不自动重采样**。
 - 同组两个人长度不同时，每一对只使用较短长度，输出记录警告。为了跨组 FOI 统计，各组需使用一致的探头布局，并建议采用一致的采样率、记录时长；若生成的频率数组长度不同，程序保留 IBC 并明确提示 FOI 无法合并。
 
-## 窗口中输入什么
+## 命令行窗口中输入什么
 
 | 提示 | 示例 / 默认值 | 含义 |
 |---|---|---|
 | Groups | `all` 或 `1,2` | 选择扫描出的组 |
 | Age | `7` | 年龄（岁），用于原始光强的 DPF 计算；一次运行使用同一年龄参数 |
-| Signal | `1` | `1=HbO`、`2=HbR`、`3=HbT` |
+| Chromophore | `1` | `1=HbO`、`2=HbR`、`3=HbT`；不是 Signal 文件编号 |
 | Connections | `all` 或 `1-2,1-3` | 每组内要分析的参与者配对；Input 编号从 1 开始 |
 | Channels | `all` 或 `1,2,5`、`1-5` | 两个人共同选用的通道集合 |
 | Run FOI | `y` | 是否在 IBC 后继续长减短通道统计；`n` 只输出 IBC |
@@ -89,6 +113,7 @@ input/
 | `parameters` | 本次完整参数、Group 与相对文件路径 |
 | `algorithmSource` | 数值模块来源版本及 SHA-256 |
 | `groups[].records[]` | `subjectPair`、`channelPair`、`condition`、`frequency` 和 `coherence` |
+| `groups[].signals[]` | `signalName`（Input 编号）、`fileName`（原文件名）、`file`（input 内相对路径） |
 | `groups[].shortChannels/longChannels` | 按原探头约定识别的长短通道 |
 | `totalRecordCount` | IBC 曲线记录总数 |
 | `foi` | 各频率 p 值、校正 p 值、显著标记、预设/检测频段及抽样稳定性 |
@@ -147,7 +172,9 @@ py -3.11 -m venv .venv
 ## 项目结构
 
 ```text
-Run-FNIRS.bat / Run-FNIRS.ps1  Windows 启动、虚拟环境及依赖准备
+Run-FNIRS.bat / Run-FNIRS.ps1  Windows GUI 启动、虚拟环境及依赖准备
+Run-Console.bat                保留原有命令行交互入口
+local_gui.py / web/index.html 本地网页、文件导入及后台分析调度
 main.py                       命令行交互与参数读取
 pipeline.py                   本地分组、输入验证、IBC/FOI 调用及 JSON 输出
 fhsf/                         原数值算法模块
@@ -165,6 +192,8 @@ NOTICE.md / licenses/         来源与已有第三方许可说明
 ## 常见问题
 
 - **找不到 Python**：安装 64 位 Python 3.11，勾选 PATH，重新打开 BAT。
+- **GUI 网页未打开**：将启动窗口显示的 `http://127.0.0.1:端口/` 复制到浏览器，端口由程序自动选择；不需公网或防火墙放行。
+- **刷新后看不到草稿**：未运行的分组只保存在当前页面，请重新选择。已提交分析的运行状态仍可查看。
 - **首次依赖下载失败**：检查网络，再运行 BAT；已下载依赖会使用缓存。
 - **没有输入文件**：确认扩展名、目录层级，每组至少两份记录；先运行 `--list` 查看。
 - **HDF5 / file signature 错误**：文件不是支持的 MATLAB v7.3/HDF5 格式，需先在数据制作端导出正确格式。
@@ -186,14 +215,20 @@ NOTICE.md / licenses/         来源与已有第三方许可说明
 
 Install 64-bit Python 3.11 and enable **Add python.exe to PATH**. On Windows,
 double-click `Run-FNIRS.bat`: the first run creates `.venv` and installs the three
-pinned packages in `requirements.txt`. Later analysis runs work offline.
+pinned packages in `requirements.txt`, then opens the local web GUI. Later runs
+work offline. No Node.js or Tkinter installation is required.
 
-Put at least two synchronized `.nirs` or preprocessed Homer `.mat` files in
-`input/`. For several groups, use one immediate subfolder per group. Supported
-files must use MATLAB v7.3/HDF5 format. Select groups, age in years, chromophore,
-participant connections, channels and optional FOI in the console. Press Enter
-for defaults or type `q` to cancel. Results are written to unique UTF-8 JSON files
-in `output/`; input files are preserved.
+Create and rename Groups in the GUI. Select at least two synchronized `.nirs`
+or preprocessed Homer `.mat` files per group. Each row is a Signal (`Input_1`,
+`Input_2`, etc.); use the arrows to adjust ordering and keep roles consistent
+across groups. Files are copied into local `input/.gui/`, never sent to a cloud
+server. Supported files must use MATLAB v7.3/HDF5 format. Select connections,
+age, chromophore, channels and optional FOI, review the Group/Signal/file table,
+then start. Results go to unique JSON files in `output/`, including explicit
+Signal-to-filename mappings. Keep the launcher open until analysis completes.
+
+For console interaction, use `Run-Console.bat`; this mode discovers files in
+`input/` or its immediate group subfolders. Press Enter for defaults or q to quit.
 
 For reproducible runs, edit `examples/config.json` and run
 `python main.py --config examples/config.json` in the prepared environment.

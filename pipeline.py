@@ -214,6 +214,8 @@ def analyze(config: dict, input_dir: Path, output_dir: Path, progress: Callable[
             if len(records) != expected:
                 result['warnings'].append(f"{group['name']}: {expected - len(records)} channel pairs produced no valid record.")
             group_result = {'groupName': group['name'], 'files': group['files'],
+                'signals': [{'signalName': f'Input_{i}', 'fileName': Path(name).name, 'file': name}
+                            for i, name in enumerate(group['files'], 1)],
                 'samplingRate': homers[0].fs, 'connections': pairs, 'channels': channels,
                 'shortChannels': layout[0], 'longChannels': layout[1], 'recordCount': len(records),
                 'records': [{'subjectPair': r.subject_pair, 'condition': r.condition,
