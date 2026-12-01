@@ -1,0 +1,203 @@
+# fNIRS Hyperscanning CLI
+
+从本地 `.nirs` / Homer `.mat` 文件计算跨参与者通道相干性（IBC）和感兴趣频段（FOI），把结果保存为 JSON。Windows 用户可双击 `Run-FNIRS.bat`，在命令行窗口完成设置。
+
+分析代码来自 `fnir-backend` 的 hyperscanning 任务流程。项目可独立运行，不需要原网站、账号、数据库或 OSS 服务。数值算法放在 `fhsf/`，命令行及本地文件调度放在 `main.py`、`pipeline.py`。
+
+## 需要安装什么
+
+- Windows 10/11，64 位 Intel/AMD 电脑，用于双击 BAT。
+- **64 位 Python 3.10–3.13，建议 Python 3.11。** 安装时勾选 **Add python.exe to PATH**。Python 官方下载页：https://www.python.org/downloads/windows/
+- 首次启动需要联网下载 Python 依赖；依赖安装成功后，分析可离线运行。
+- 依赖为 `numpy==2.2.6`、`scipy==1.15.3`、`h5py==3.15.1`，详见 `requirements.txt`。
+
+BAT 会自动创建项目专用的 `.venv` 并安装上述依赖。**BAT 不负责安装 Python 本身。** 不需要 MATLAB、Node.js、LaTeX 或 Git；Git 仅用于开发及版本管理。无需管理员权限，但项目文件夹必须可写。
+
+使用命令行的其他系统用户也可以运行 Python 主程序；BAT/PowerShell 启动器仅适用于 Windows。当前实际验证环境见下方“验证”。
+
+## 快速开始
+
+1. 解压或克隆本项目到本地普通文件夹，例如 `C:\fnirs-cli`。
+2. 将同一次同步记录的至少两个人的文件放进 `input`。
+3. 双击 **`Run-FNIRS.bat`**。首次安装依赖可能需要几分钟。
+4. 按窗口提示选择 Group、年龄、HbO/HbR/HbT、Input 配对、通道及是否执行 FOI。
+5. 按 Enter 使用默认值，确认开始后等待 `FINISHED`。
+6. 在 **`output/result_日期_时间_随机编号.json`** 查看结果。
+
+运行时保持窗口打开。输入 `q` 可以退出交互，计算期间按 Ctrl+C 可以中断。程序不会修改或删除 `input` 文件，也不会覆盖上一次的结果。
+
+## input 如何摆放
+
+单组：直接把文件放在 `input` 根目录。
+
+```text
+input/
+  person_01.nirs
+  person_02.nirs
+```
+
+多组：每个直接子文件夹是一组，组内每个文件是一个 Input。
+
+```text
+input/
+  Group_A/
+    person_01.nirs
+    person_02.nirs
+  Group_B/
+    person_01.nirs
+    person_02.nirs
+```
+
+根目录文件和子文件夹可以同时存在，分别作为不同组。仅扫描一层子目录，不递归扫描更深目录。文件按名称排序，窗口会明确显示 `Input_1`、`Input_2` 与文件名的对应关系。每个选中的 Group 至少包含两个文件。
+
+### 文件内容要求
+
+- `.nirs` 必须是 **MATLAB v7.3 / HDF5** 格式，根字段包含 `d`（光强）、`t`（时间，秒）、`s`（刺激标记）和 `SD`。
+- `SD` 至少包含 `MeasList` 和 `Lambda`。当前流程要求两个波长。
+- 已预处理 `.mat` 支持 `Homer` 组或根结构，包含上述字段及 `conc`。`conc` 的 MATLAB 维度为 `时间 × 血红蛋白成分 × 通道`。
+- 旧版非 HDF5 MAT 文件、SNIRF 文件不支持，不能仅修改扩展名解决。
+- 同组文件应事先完成时间同步，采样率和通道布局一致。程序检查采样间隔、采样率、通道范围等；**不自动根据触发器对齐，也不自动重采样**。
+- 同组两个人长度不同时，每一对只使用较短长度，输出记录警告。为了跨组 FOI 统计，各组需使用一致的探头布局，并建议采用一致的采样率、记录时长；若生成的频率数组长度不同，程序保留 IBC 并明确提示 FOI 无法合并。
+
+## 窗口中输入什么
+
+| 提示 | 示例 / 默认值 | 含义 |
+|---|---|---|
+| Groups | `all` 或 `1,2` | 选择扫描出的组 |
+| Age | `7` | 年龄（岁），用于原始光强的 DPF 计算；一次运行使用同一年龄参数 |
+| Signal | `1` | `1=HbO`、`2=HbR`、`3=HbT` |
+| Connections | `all` 或 `1-2,1-3` | 每组内要分析的参与者配对；Input 编号从 1 开始 |
+| Channels | `all` 或 `1,2,5`、`1-5` | 两个人共同选用的通道集合 |
+| Run FOI | `y` | 是否在 IBC 后继续长减短通道统计；`n` 只输出 IBC |
+| Advanced settings | `n` | 默认不修改频段、首尾裁剪、抽样次数等参数 |
+
+`all` 连接表示每组内所有不同人员的无重复配对。指定连接必须在每个选定组中存在。
+
+选择三个通道会在每个人对上计算 `3 × 3 = 9` 个跨通道组合，并非只比较同编号通道。33 通道、6 个人对，理论上需计算 `33 × 33 × 6 = 6534` 条相干性曲线；记录越长、组合越多，耗时和内存越大。
+
+进阶默认值：频率 `0.0099–2.01 Hz`、首尾各裁剪 `0` 秒、FOI 抽样 `500` 次、随机种子 `42`。最大分析频率必须低于输入采样率的一半。
+
+**FOI 必须选到可匹配的短通道和长通道。** 本算法按 `SD.MeasList` 的探测器编号 `>15` 判为短通道，按光源编号匹配，沿用原项目的探头约定。该规则不是通用的实际距离识别。若数据没有短通道，可选择 `Run FOI = n` 完成 IBC 分析。
+
+## 输出 JSON
+
+每次运行生成一个独立文件。主要字段如下：
+
+| 字段 | 内容 |
+|---|---|
+| `status` | `finished`、`failed` 或 `cancelled`；处理中保存的检查点为 `running` |
+| `parameters` | 本次完整参数、Group 与相对文件路径 |
+| `algorithmSource` | 数值模块来源版本及 SHA-256 |
+| `groups[].records[]` | `subjectPair`、`channelPair`、`condition`、`frequency` 和 `coherence` |
+| `groups[].shortChannels/longChannels` | 按原探头约定识别的长短通道 |
+| `totalRecordCount` | IBC 曲线记录总数 |
+| `foi` | 各频率 p 值、校正 p 值、显著标记、预设/检测频段及抽样稳定性 |
+| `warnings` | 长度截断、无效通道组合等说明 |
+| `error` | 失败原因；仅失败或中断时出现 |
+| `elapsedSeconds` | 运行耗时 |
+
+JSON 为 UTF-8，无法计算的 NaN/Infinity 写成标准 JSON 的 `null`。所有成功计算的 IBC 记录均保留，不做网页版本的数量截断。每个 Group 完成后保存一次检查点；后续 FOI 失败时已完成的 IBC 仍可查看，但整体状态为 `failed`，不会假报成功。开始分析前的 JSON 语法或交互输入错误只在窗口提示。
+
+`foi.ppStats` 的数组维度为 `频率 × 通道排除比例 × 抽样规模`；`foi.indexSum` 为 `抽样规模 × 通道排除比例 × 预设频段`。本入口只使用排除比例 0。预设 FOI 是频率数组的索引范围 `27–36`、`44–58`、`69–81`，不是固定 Hz 区间，应读取输出中的实际频率。
+
+## 算法流程及边界
+
+```text
+读取本地文件 → 去阶跃 → 光密度 → DPF / HbO、HbR、HbT
+             → 所选人员及通道对的 Morlet 小波平方相干性 → 时间平均 IBC
+             → 长通道 IBC − 匹配短通道 IBC
+             → 逐频率右尾单样本 t 检验 → Bonferroni 校正
+             → 随机抽样稳定性 → JSON
+```
+
+以下沿用源项目的实现，使用前应了解其含义：
+
+- 原始数据预处理使用近似消光系数表和去阶跃流程，没有调用小波运动伪迹校正。不是完整的 Homer/MATLAB 严格等价实现。
+- 每个文件视为一个 condition，不按 `s` 触发器分段。不同 Group 的记录在 FOI 阶段汇总，没有做 Group A 与 Group B 的组间差异检验。
+- FOI 汇总通道对比列进行 t 检验，没有先按参与者对求均值；多个通道对比不能自动理解成独立被试。
+- 抽样稳定性是反复抽取人员对再检验，不是通过打乱条件标签建立零分布。没有实现 SCI 驱动的通道比例剔除。
+- IBC 是 0–1 范围的小波平方相干性，不是模型预测、诊断分数或最终临床结论。
+
+本地封装增加了输入检查、严格 JSON、完整记录保存和可重复随机种子；核心数值模块保持源版本不变。默认顺序处理 Group，并把 WTC 缓存预算设为 512 MB，适合个人电脑；实际总内存还包括输入和结果，并非限制在 512 MB 内。
+
+## 命令行与重复运行
+
+Windows 手动准备环境：
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -B main.py
+```
+
+无需激活虚拟环境。安装后查看扫描结果：
+
+```powershell
+.\.venv\Scripts\python.exe -B main.py --list
+```
+
+需要固定参数复跑时，编辑 `examples/config.json`，把占位文件名改为自己的路径，再运行：
+
+```powershell
+.\.venv\Scripts\python.exe -B main.py --config examples/config.json
+```
+
+配置中的文件路径始终相对于项目 `input/`，而非配置文件目录。示例只是参数模板，仓库不包含真实记录。可从结果 JSON 复制 `parameters` 对象作为下一次配置。自己的配置建议另存为 `config.local.json`（已被 Git 忽略），避免把真实文件名写回示例。
+
+## 项目结构
+
+```text
+Run-FNIRS.bat / Run-FNIRS.ps1  Windows 启动、虚拟环境及依赖准备
+main.py                       命令行交互与参数读取
+pipeline.py                   本地分组、输入验证、IBC/FOI 调用及 JSON 输出
+fhsf/                         原数值算法模块
+input/                        用户放入数据
+output/                       每次运行的结果 JSON
+examples/config.json          非交互配置示例
+tests/                        人工合成数据测试和计算一致性测试
+ALGORITHM_SOURCE.json         来源提交及数值模块文件哈希
+NOTICE.md / licenses/         来源与已有第三方许可说明
+.venv/ / .runtime/            自动建立的环境、缓存及测试临时文件（不入 Git）
+```
+
+`input`、`output` 的内容、日志、虚拟环境、`.env` 和 `*.local.json` 均被 Git 忽略，仅保留两个数据目录的 `.gitkeep`。请把数据和结果放在这两个目录，避免放到其他未被忽略的位置。
+
+## 常见问题
+
+- **找不到 Python**：安装 64 位 Python 3.11，勾选 PATH，重新打开 BAT。
+- **首次依赖下载失败**：检查网络，再运行 BAT；已下载依赖会使用缓存。
+- **没有输入文件**：确认扩展名、目录层级，每组至少两份记录；先运行 `--list` 查看。
+- **HDF5 / file signature 错误**：文件不是支持的 MATLAB v7.3/HDF5 格式，需先在数据制作端导出正确格式。
+- **FOI 无法匹配**：检查探头编号、短长通道及所选通道；仅需相干性时选择 IBC-only。
+- **窗口长时间停在计算**：相干性计算按人员对和通道对展开，中间不显示逐通道百分比。减少配对/通道可降低计算量。
+- **移动了已安装目录**：虚拟环境可能仍指向旧位置。删除项目自身的 `.venv` 后重新运行 BAT；不要删除 `input` 或 `output`。
+
+## 验证及维护
+
+```powershell
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+```
+
+测试使用临时生成的合成数据，检查完整 IBC/FOI 流程、与直接算法调用的一致性、缓存/批量路径的一致性、输入文件保留、错误 JSON、参数和格式检查。数值模块哈希也会与 `ALGORITHM_SOURCE.json` 比对。测试临时文件写入 `.runtime/tests`。
+
+实际验证记录保存在 `VALIDATION.md`。修改参数、输入格式、安装方式或输出字段时，请同步修改本 README 和相关测试。
+
+## English quick start
+
+Install 64-bit Python 3.11 and enable **Add python.exe to PATH**. On Windows,
+double-click `Run-FNIRS.bat`: the first run creates `.venv` and installs the three
+pinned packages in `requirements.txt`. Later analysis runs work offline.
+
+Put at least two synchronized `.nirs` or preprocessed Homer `.mat` files in
+`input/`. For several groups, use one immediate subfolder per group. Supported
+files must use MATLAB v7.3/HDF5 format. Select groups, age in years, chromophore,
+participant connections, channels and optional FOI in the console. Press Enter
+for defaults or type `q` to cancel. Results are written to unique UTF-8 JSON files
+in `output/`; input files are preserved.
+
+For reproducible runs, edit `examples/config.json` and run
+`python main.py --config examples/config.json` in the prepared environment.
+FOI requires source-matched short and long channels. Short channels follow the
+source project's detector-ID-above-15 convention. The pipeline does not align
+triggers, resample inputs, split conditions, perform group-difference testing,
+or apply SCI-based channel exclusion. See the algorithm boundaries above.

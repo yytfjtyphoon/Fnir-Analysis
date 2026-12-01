@@ -1,0 +1,18 @@
+{
+  "groups": [
+    {
+      "name": "Group_A",
+      "files": ["Group_A/person_01.nirs", "Group_A/person_02.nirs"]
+    }
+  ],
+  "age": 7,
+  "mrs": 1,
+  "connections": [[1, 2]],
+  "channels": "all",
+  "minFreq": 0.0099,
+  "maxFreq": 2.01,
+  "trimSeconds": 0,
+  "foi": true,
+  "permutations": 500,
+  "seed": 42
+}

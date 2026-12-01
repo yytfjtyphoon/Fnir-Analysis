@@ -1,0 +1,47 @@
+{
+  "sourceCommit": "39cf5c317278dad34ee6b909c2d3e4c28c993297",
+  "copiedOn": "2026-12-01",
+  "sourceRepository": "fnir-backend",
+  "files": [
+    {
+      "sha256": "b048db66aefb15be55c4d622bf1e8357a508d81d733a9c2c911fe77e29bdd961",
+      "file": "fhsf/__init__.py"
+    },
+    {
+      "sha256": "86cda157a247746acf6023dfd75c37e51886d6c0360ce37c316a03d9c195fb2a",
+      "file": "fhsf/io.py"
+    },
+    {
+      "sha256": "6a57ad1877474ac9e508e4e75a5f00dd05f4456c20be0bfb9ea07d4cfc29002e",
+      "file": "fhsf/models.py"
+    },
+    {
+      "sha256": "6b558cde82267fbb1f3887f4e17e4a96ecbdf329f015f905721cdbf576f0b872",
+      "file": "fhsf/preprocessing.py"
+    },
+    {
+      "sha256": "5003050304e5b6e243352353538247fcf0da016dc2f35eaafef57191759fd8e5",
+      "file": "fhsf/quality.py"
+    },
+    {
+      "sha256": "ce2020ca50680b5a94e2ed77ebb38ea3ff7717027697016db99d86da7b6d1bc7",
+      "file": "fhsf/stats.py"
+    },
+    {
+      "sha256": "4c15ae529499eec560591a986ba2ab8b8011030e4b08a11d3e6e8e8d5f33d625",
+      "file": "fhsf/wavelet.py"
+    },
+    {
+      "sha256": "9d14fa330ce41e3d24c8e608139bcfdca38bc7498907f9a190114ebb1ac1b33f",
+      "file": "fhsf/ibc.py"
+    },
+    {
+      "sha256": "954a5399bf7a3281acd8199b2f0101e27e6990d4a295751f9e79dc57601bd133",
+      "file": "fhsf/foi.py"
+    },
+    {
+      "sha256": "a14da864c195636a966216ef520ece6556c7194d12ec7199bbb76b8d0a5e653c",
+      "file": "fhsf/hr.py"
+    }
+  ]
+}

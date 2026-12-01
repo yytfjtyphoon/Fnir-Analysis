@@ -1,0 +1,17 @@
+.venv/
+.runtime/
+__pycache__/
+*.py[cod]
+input/*
+!input/.gitkeep
+output/*
+!output/.gitkeep
+.env
+.env.*
+*.local.json
+*.nirs
+*.mat
+*.snirf
+*.log
+.DS_Store
+Thumbs.db
