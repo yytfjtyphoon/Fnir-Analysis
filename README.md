@@ -1,10 +1,16 @@
-# fNIRS Hyperscanning 使用说明
+# fNIRS Hyperscanning 使用说明 / User Manual
+
+[中文说明](#chinese-manual) | [English Manual](#english-manual)
+
+<a id="chinese-manual"></a>
+
+## 中文说明
 
 本程序用于读取本地 `.nirs` 或 Homer `.mat` 文件，计算跨参与者通道相干性（IBC）及感兴趣频段（FOI），并以 JSON 格式保存分析结果。程序提供本地网页界面（GUI）和命令行界面（CLI），支持文件选择、Group / Signal 配置、分析执行及结果查看。
 
 分析代码源自 `fnir-backend` 的 hyperscanning 任务流程，可独立运行，无需原网站账号、数据库或 OSS 服务。数值算法模块位于 `fhsf/`，命令行交互及本地文件调度由 `main.py`、`pipeline.py` 实现。网页界面通过 Python 标准库提供本地服务，仅监听 `127.0.0.1`，不加载外部网页资源。
 
-## 系统要求
+### 系统要求
 
 | 项目 | Windows | macOS |
 |---|---|---|
@@ -16,7 +22,7 @@
 
 项目须完整解压至可写目录。运行环境不依赖 MATLAB、Node.js、LaTeX、Git、Homebrew 或编译器。Python 3.14 及更新版本、实验性 free-threaded 构建，以及 Windows ARM64 自动安装暂不在支持范围内。
 
-## Windows 安装与启动
+### Windows 安装与启动
 
 1. [下载 master 分支 ZIP 压缩包](https://github.com/yytfjtyphoon/Fnir-Analysis/archive/refs/heads/master.zip)，将**完整项目**解压至可写目录，例如 `C:\Fnir-Analysis`。启动脚本须与其余项目文件保存在同一目录结构中，不支持在压缩包内直接运行。
 2. 接通网络后，双击 **`Run-FNIRS.bat`**，并保持启动窗口开启。
@@ -27,7 +33,7 @@
 
 若机构策略禁止自动安装 Python，应由管理员安装标准 **64 位 Python 3.10–3.13**，再运行启动器。[Python 官方下载页](https://www.python.org/downloads/release/python-31317/)提供兼容安装包及校验值。
 
-## macOS 安装与启动
+### macOS 安装与启动
 
 macOS 启动器负责依赖包检查、安装及程序启动。首次使用时，如设备尚未安装兼容的 Python，须先通过官方安装器完成安装。
 
@@ -52,7 +58,7 @@ chmod +x Run-FNIRS.command Run-Console.command
 
 为保持数值一致性，macOS 使用原算法库的未缓存、单线程参考计算路径，结果中记录 `engine: reference`。该路径的运行时间可能长于 Windows 优化路径。预计用时基于同一参考路径测量，以范围形式显示；单组计算期间，进度可能暂时保持不变。实际耗时保存在运行记录中。
 
-### macOS 命令行启动
+#### macOS 命令行启动
 
 完成 Python 安装后，可通过 `bootstrap.py` 检查依赖并启动程序。以下示例使用 `python3.13`；使用其他兼容版本时，应替换为对应的命令名：
 
@@ -73,7 +79,7 @@ python3.13 -B bootstrap.py --console       # 检查依赖后进入文本交互
 
 `config.local.json` 须参照 `examples/config.json` 预先配置。命令行模式从项目 `input/` 读取文件；双击 `Run-Console.command` 可启动文本交互界面。
 
-## 依赖检查与环境管理
+### 依赖检查与环境管理
 
 - Windows 与 macOS 共用 `bootstrap.py`，每次启动前检查 Python 版本、依赖版本及实际导入情况。
 - 固定依赖版本为 `numpy==2.2.6`、`scipy==1.15.3`、`h5py==3.15.1`。符合版本要求且可正常导入的依赖包跳过安装；缺失或版本不符的包按固定版本安装，无法正常导入的包单独重装。
@@ -90,7 +96,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Run-FNIRS.ps1 -SetupOn
 
 macOS 对应命令为 `bash Run-FNIRS.command --setup-only`。项目迁移至其他设备后，应在目标设备上重新配置运行环境。
 
-## 网页操作流程
+### 网页操作流程
 
 以下操作适用于 Windows 与 macOS。
 
@@ -104,7 +110,7 @@ macOS 对应命令为 `bash Run-FNIRS.command --setup-only`。项目迁移至其
 
 Windows 文本交互入口为 **`Run-Console.bat`**，macOS 为 **`Run-Console.command`**。两个入口均在启动前检查并安装依赖。输入 `q` 退出交互，按 Ctrl+C 中断计算。各运行模式均保留源文件，每次分析单独保存结果。
 
-## 界面语言设置
+### 界面语言设置
 
 页面右上角的语言菜单支持 **简体中文、繁體中文、English、日本語、ไทย、한국어**。选择后立即更新表单、校验提示、设备估时、运行状态、历史记录、结果图表及删除确认，无需刷新网页，也不会重新上传文件或重新运行分析。
 
@@ -112,9 +118,9 @@ Windows 文本交互入口为 **`Run-Console.bat`**，macOS 为 **`Run-Console.c
 
 文件名、自定义名称、Group / Signal 编号及结果 JSON 字段不随语言设置变更。常见操作错误提供对应语言的提示；底层库及系统诊断保留原文，以供故障排查。无法识别的诊断附于当前语言的错误说明之后。语言设置仅适用于网页界面，不改变命令行交互语言。全部界面翻译随项目提供，支持离线使用，无需额外安装依赖。
 
-## 运行监控与结果管理
+### 运行监控与结果管理
 
-### 运行时间估算
+#### 运行时间估算
 
 进入参数页后，程序读取本机 CPU 型号、逻辑核心数及当前可用内存，并检查输入文件的采样点数、采样率、通道数及所选配对。随后通过合成信号基准测试测量本机小波计算性能。该测试仅用于性能校准，不生成分析结果图表或结果 JSON。
 
@@ -122,7 +128,7 @@ Windows 文本交互入口为 **`Run-Console.bat`**，macOS 为 **`Run-Console.c
 
 分析期间，Windows 优化路径根据已完成曲线数更新预计剩余时间；macOS 参考路径在单组计算期间可能不更新进度。进入 FOI 计算后，界面显示相应统计阶段。电源模式、后台任务、内存压力及文件结构均可能影响实际耗时，估算范围仅供参考。超出估算范围时，程序继续显示运行状态，完成状态以实际计算结果为准。同一设备上后续执行相近规模的任务时，估算会参考已完成运行的实际耗时；不含设备信息的旧版结果不参与校正。
 
-### 结果预览
+#### 结果预览
 
 - **FOI 概览**：三个预设频段的范围、显著频率点比例及最小校正 p 值。
 - **显著频段图**：使用对数频率坐标，与原 fNIRS 项目的结果展示一致。
@@ -132,7 +138,7 @@ Windows 文本交互入口为 **`Run-Console.bat`**，macOS 为 **`Run-Console.c
 
 仅执行 IBC 的任务支持曲线预览；分析失败时，可查看错误信息及已保存的部分结果。图表通过本地 SVG 渲染，不依赖外部 CDN、Node.js 或联网服务。结果 JSON 由本地服务读取，网页仅接收统计摘要及当前所选曲线；下载文件保留完整原始 JSON。
 
-### 运行记录保留与删除
+#### 运行记录保留与删除
 
 **运行记录** 默认长期保留，重启网页或程序后仍可查看。旧版及 CLI 在 `output` 中保存的结果会自动加入列表。运行中的任务不能删除。
 
@@ -140,7 +146,7 @@ Windows 文本交互入口为 **`Run-Console.bat`**，macOS 为 **`Run-Console.c
 
 历史索引、日志及估时信息保存在 `.runtime/runs/`，该目录属于持久化运行数据。备份或迁移完整历史时，应同时保留 `output/` 与 `.runtime/runs/`；如需使用原配置重新分析，还须保留 `input/`。上述本地数据均由 Git 忽略规则排除。
 
-## Group 与 Signal 配置
+### Group 与 Signal 配置
 
 - **Group**：一组同步采集的记录，例如 `CH004`、`CH005`。名称可编辑，须非空且互不重复。Group 仅用于组织和汇总记录，不代表系统会进行组间差异检验。
 - **Signal**：组内的一份输入文件，按顺序编号为 `Input_1`、`Input_2` 等。Signal 表示文件身份；HbO/HbR/HbT 则由参数页的 **Chromophore / 血红蛋白类型** 单独设置。
@@ -162,7 +168,7 @@ Windows 文本交互入口为 **`Run-Console.bat`**，macOS 为 **`Run-Console.c
 
 如输入文件已按下节规范存放于 `input`，可点击 **导入 input 文件夹** 自动生成分组。该操作将替换当前分组草稿，不扫描隐藏目录 `.gui`。导入后可修改组名及 Input 顺序。
 
-## 输入目录与文件规范
+### 输入目录与文件规范
 
 文件夹导入及命令行模式使用以下目录结构。
 
@@ -188,7 +194,7 @@ input/
 
 根目录文件和子文件夹可以同时存在，分别作为不同组。仅扫描一层子目录，不递归扫描更深目录。文件按名称排序，窗口会明确显示 `Input_1`、`Input_2` 与文件名的对应关系。每个选中的 Group 至少包含两个文件。
 
-### 输入文件格式
+#### 输入文件格式
 
 - `.nirs` 必须是 **MATLAB v7.3 / HDF5** 格式，根字段包含 `d`（光强）、`t`（时间，秒）、`s`（刺激标记）和 `SD`。
 - `SD` 至少包含 `MeasList` 和 `Lambda`。当前流程要求两个波长。
@@ -197,7 +203,7 @@ input/
 - 同组文件应事先完成时间同步，采样率和通道布局一致。程序检查采样间隔、采样率、通道范围等；**不自动根据触发器对齐，也不自动重采样**。
 - 同组参与者的记录长度不同时，每个人员对按较短记录长度计算，并在输出中记录警告。跨组 FOI 统计要求探头布局一致，并建议采用一致的采样率及记录时长。若各组生成的频率数组长度不同，程序保留 IBC 结果并提示 FOI 无法合并。
 
-## 命令行参数说明
+### 命令行参数说明
 
 | 提示 | 示例 / 默认值 | 含义 |
 |---|---|---|
@@ -217,7 +223,7 @@ input/
 
 **FOI 分析须包含可匹配的短通道与长通道。** 本算法沿用原项目的探头约定，将 `SD.MeasList` 中探测器编号 `>15` 的通道判定为短通道，并按光源编号进行匹配。该规则不依据实际距离识别通道。输入数据不含短通道时，可设置 `Run FOI = n`，仅执行 IBC 分析。
 
-## JSON 输出说明
+### JSON 输出说明
 
 每次运行生成一个独立文件。主要字段如下：
 
@@ -239,7 +245,7 @@ input/
 
 `foi.ppStats` 的数组维度为 `频率 × 通道排除比例 × 抽样规模`；`foi.indexSum` 为 `抽样规模 × 通道排除比例 × 预设频段`。本入口只使用排除比例 0。预设 FOI 是频率数组的索引范围 `27–36`、`44–58`、`69–81`，不是固定 Hz 区间，应读取输出中的实际频率。
 
-## 算法流程与适用范围
+### 算法流程与适用范围
 
 ```text
 读取本地文件 → 去阶跃 → 光密度 → DPF / HbO、HbR、HbT
@@ -261,7 +267,7 @@ input/
 
 Windows 优化路径按 Group 顺序处理，通道对最多 6 路并行。信号缓存按实际数组字节数管理，容量为启动时空闲内存的 25%，最高 8 GB，并为计算临时数组预留空间。该数值仅限制缓存容量，不限制进程总内存。优化路径约每 5 秒在网页日志中更新已完成通道对数量、百分比及缓存大小。`groups[].execution` 记录执行引擎与调度选项。优化依据及等价性验证详见 [OPTIMIZATION.md](OPTIMIZATION.md)。
 
-## 命令行与重复运行
+### 命令行与重复运行
 
 Windows 手动准备环境：
 
@@ -285,7 +291,7 @@ py -3.11 -m venv .venv
 
 配置文件中的输入路径均相对于项目 `input/`，不相对于配置文件所在目录。仓库仅提供参数模板，不包含真实记录。已有结果 JSON 的 `parameters` 对象可作为后续运行的配置。自定义配置建议保存为 `config.local.json`，该文件已由 Git 忽略规则排除；提交至仓库的示例配置应保留占位文件名。
 
-## 项目结构
+### 项目结构
 
 ```text
 Run-FNIRS.bat / Run-FNIRS.ps1  Windows GUI 启动、虚拟环境及依赖准备
@@ -318,7 +324,7 @@ NOTICE.md / licenses/         来源与已有第三方许可说明
 
 `input`、`output` 中的数据、日志、虚拟环境、`.env` 及 `*.local.json` 均由 Git 忽略规则排除；两个数据目录仅跟踪 `.gitkeep`。输入副本与分析结果应分别保存于 `input` 和 `output`，避免将本地数据纳入版本管理。
 
-## 常见故障与处理
+### 常见故障与处理
 
 - **Windows 未检测到兼容 Python**：启动器自动安装兼容版本。若机构策略阻止安装，应由管理员安装标准 64 位 Python 3.10–3.13 后重新运行。
 - **macOS 未检测到兼容 Python**：按 macOS 安装步骤配置标准 universal2 Python，再运行 `.command`。Apple 系统自带 Python 及 Python 3.14 以上版本不在本项目支持范围内。
@@ -333,7 +339,7 @@ NOTICE.md / licenses/         来源与已有第三方许可说明
 - **计算时间较长或进度暂未更新**：计算量随人员配对数、通道组合数及记录长度增加。Windows 优化路径定期更新进度；信号准备阶段及 macOS 单组参考计算期间，进度可能暂时保持不变。
 - **迁移目录后虚拟环境不可用**：重新运行启动器，不可用的 `.venv` 将备份至 `.runtime/venv-backup-*` 后重建。应保留 `input`、`output` 及 `.runtime/runs` 中的数据。
 
-## 验证与维护
+### 验证与维护
 
 Windows 自动化测试命令：
 
@@ -351,94 +357,360 @@ Windows 自动化测试命令：
 
 2026-12-02 已完成真实示例的完整网页流程验证：2 组 × 4 份文件、33 通道、每组 6 个人员配对，共生成 13,068 条 IBC 曲线，并执行 500 次 FOI 抽样，状态均为 `finished`。本机实测耗时约 31 分 14 秒，进程峰值工作集约 8.55 GiB。上述数据仅代表该次输入及测试设备，不能直接用于推定其他设备的性能。优化保留原算法及全部所选输入范围，精确一致性对照详见 [OPTIMIZATION.md](OPTIMIZATION.md)。
 
-## English Operating Instructions
+---
 
-### Installation and Startup
+<a id="english-manual"></a>
 
-Download the [master branch ZIP archive](https://github.com/yytfjtyphoon/Fnir-Analysis/archive/refs/heads/master.zip)
-and extract the complete project to a writable directory.
+## English Manual
 
-**Windows 10/11 x64:** Double-click `Run-FNIRS.bat`. The launcher detects a
-compatible Python installation. If none is available, it downloads the official
-Python 3.13.17 x64 installer, verifies its checksum and digital signature, and
-installs Python for the current user. It then prepares the project-specific
-`.venv` and opens the local web interface. Manual PATH configuration is not required.
+This application reads local `.nirs` or Homer `.mat` files, computes inter-participant channel coherence (IBC) and frequencies of interest (FOI), and saves analysis results in JSON format. It provides a local web interface (GUI) and a command-line interface (CLI) for file selection, Group / Signal configuration, analysis execution and result review.
 
-**macOS 12 or later, Apple Silicon or Intel:** A standard 64-bit Python 3.10–3.13
-installation is required. If necessary, install Python using the
-[official Python 3.13.17 universal2 installer](https://www.python.org/downloads/release/python-31317/),
-which supports both architectures. After installation, execute
-`/Applications/Python 3.13/Install Certificates.command`, then double-click
-`Run-FNIRS.command`. If the script cannot be launched from Finder, execute the
-following commands in Terminal, substituting the actual project directory:
+The analysis code is derived from the hyperscanning workflow in `fnir-backend`. The application operates independently and does not require an account on the original website, a database or an OSS service. Numerical algorithms are located in `fhsf/`; command-line interaction and local file orchestration are implemented in `main.py` and `pipeline.py`. The web interface uses a Python standard-library server that listens only on `127.0.0.1` and does not load external web resources.
+
+### System Requirements
+
+| Item | Windows | macOS |
+|---|---|---|
+| Operating system | Windows 10/11 | macOS 12 or later |
+| Processor architecture | 64-bit Intel/AMD | Apple Silicon or Intel |
+| Python | Standard 64-bit Python 3.10–3.13; installed automatically if no compatible version is available | Standard 64-bit Python 3.10–3.13; manual installation required if no compatible version is available |
+| Default launcher | `Run-FNIRS.bat` | `Run-FNIRS.command` |
+| Network access | Required for initial installation or dependency repair; configured environments support offline analysis | Required for initial installation or dependency repair; configured environments support offline analysis |
+
+Extract the complete project to a writable directory. The runtime does not require MATLAB, Node.js, LaTeX, Git, Homebrew or a compiler. Python 3.14 and later, experimental free-threaded builds and automatic installation on Windows ARM64 are not currently supported.
+
+### Windows Installation and Startup
+
+1. [Download the master branch ZIP archive](https://github.com/yytfjtyphoon/Fnir-Analysis/archive/refs/heads/master.zip) and extract the **complete project** to a writable directory, such as `C:\Fnir-Analysis`. Retain the project directory structure, including all files required by the launcher. Running directly from the archive is not supported.
+2. Connect to the Internet, double-click **`Run-FNIRS.bat`**, and keep the launcher window open.
+3. The launcher checks for a compatible Python installation. If none is available, it downloads **Python 3.13.17 x64** from python.org, verifies the SHA-256 checksum and Python Software Foundation digital signature, and installs Python for the current user. Administrator privileges and manual PATH configuration are generally not required.
+4. The launcher checks dependencies in the project `.venv`, installs missing or incompatible packages, and repairs packages that cannot be imported. Once the checks pass, the local web interface opens automatically. Initial installation time depends on network and device performance.
+
+Use `Run-FNIRS.bat` for subsequent launches. If dependency versions and imports pass verification, the launcher skips downloading and installation and starts the application directly.
+
+If institutional policy prevents automatic Python installation, an administrator should install standard **64-bit Python 3.10–3.13** before the launcher is run again. Compatible installers and checksums are available on the [official Python download page](https://www.python.org/downloads/release/python-31317/).
+
+### macOS Installation and Startup
+
+The macOS launcher checks and installs Python packages and starts the application. If a compatible Python installation is not already available, install Python using the official installer before first use.
+
+1. Download the project master branch ZIP archive and extract the complete project to a writable directory, such as `~/Documents/Fnir-Analysis`.
+2. Skip this step if standard **64-bit Python 3.10–3.13** is already installed. Otherwise, download the **macOS installer / universal2** package from the [official Python 3.13.17 page](https://www.python.org/downloads/release/python-31317/), open the `.pkg`, and follow the installation instructions. An administrator password may be required. After installation, execute `/Applications/Python 3.13/Install Certificates.command`. The launcher does not use Apple's `/usr/bin/python3`, and Xcode is not required. Refer to the [official Python macOS installation instructions](https://docs.python.org/3.13/using/mac.html#installation-steps) for details.
+3. Double-click **`Run-FNIRS.command`**. The launcher checks and installs dependencies, then opens the local web interface.
+
+If the script does not have execution permission, run the following commands in Terminal. Replace the first-line directory with the actual project location. This method performs the same automatic dependency checks and installation:
 
 ```bash
 cd "$HOME/Documents/Fnir-Analysis"
 bash Run-FNIRS.command
 ```
 
-Both launchers verify dependency versions and imports. Packages that satisfy
-these checks are retained; missing or incompatible packages are installed, and
-packages that fail to import are repaired. Dependencies are isolated in `.venv`.
-Neither `sudo pip` nor Node.js, MATLAB, LaTeX, Homebrew or a compiler is required.
-Initial installation and dependency repair require Internet access; a configured
-environment supports offline analysis. Unusable virtual environments are backed
-up before recreation, preserving input data and analysis results. Python 3.14 or
-later, experimental free-threaded builds and automatic installation on Windows
-ARM64 are not supported.
+To enable double-click startup, execute the following command in the project directory to grant execution permission:
 
-On macOS, `python3.13 -B bootstrap.py` prepares dependencies and opens the web
-interface; `python3.13 -B bootstrap.py --console` starts console interaction;
-`python3.13 -B bootstrap.py --setup-only` prepares dependencies without starting
-the application. Substitute the Python command if a different supported version
-is installed.
+```bash
+chmod +x Run-FNIRS.command Run-Console.command
+```
 
-macOS uses the original uncached, single-threaded reference calculation to
-preserve numerical agreement with the reference implementation. Execution may
-take longer than the optimized Windows path. Time estimates are calibrated using
-the same reference path; progress may remain unchanged during a group calculation.
+Manual virtual-environment activation and `sudo pip` are not required. Native ARM64 Python is recommended on Apple Silicon. Create `.venv` on the target device; do not copy it from Windows or another Mac. macOS dependencies are installed from precompiled wheels, without compiling scientific libraries on the target device.
 
-### Web Interface Operation
+To preserve numerical consistency, macOS uses the original library's uncached, single-threaded reference calculation, recorded as `engine: reference` in the results. This path may take longer than the optimized Windows path. Duration estimates are measured using the same reference path and displayed as a range. Progress may temporarily remain unchanged during a group calculation. Actual elapsed time is retained in the run record.
 
-1. Select **English** from the language menu at the top right. The interface also supports Simplified Chinese, Traditional Chinese, Japanese, Thai and Korean. The language preference is saved locally and retained across restarts. Selected files, parameters and chart selections are preserved when changing languages.
-2. Create and name the required Groups. Select at least two synchronized `.nirs` or preprocessed Homer `.mat` files per group. Files must use MATLAB v7.3/HDF5 format. Each row represents one Signal (`Input_1`, `Input_2`, etc.); adjust the row order to maintain consistent participant roles across groups.
-3. Configure connections, age, chromophore, channels and optional FOI analysis. Review the Group/Signal/file mapping and estimated duration, then start the analysis.
-4. Keep the launcher window open throughout the analysis. On completion, review the result charts or download the complete JSON file. Results are saved as separate files in `output/`, including Signal-to-filename mappings.
-5. After the analysis has finished, select the exit control at the top right to stop the application, then close the browser and launcher windows.
+#### macOS Command-Line Startup
 
-File names, custom labels, result JSON fields and technical logs retain their
-original content. All interface translations are bundled for offline use.
-Selected files are copied to local `input/.gui/` directories and are not uploaded
-to a cloud service.
+After installing Python, use `bootstrap.py` to check dependencies and start the application. The examples below use `python3.13`; substitute the command for another compatible Python version if required:
 
-### Runtime Estimates and Results
+```bash
+cd "$HOME/Documents/Fnir-Analysis"
+python3.13 -B bootstrap.py                 # Check dependencies and open the web interface
+python3.13 -B bootstrap.py --setup-only    # Check and install dependencies only
+python3.13 -B bootstrap.py --console       # Check dependencies and start console interaction
+```
 
-The settings page estimates a duration range using a brief CPU benchmark and the
-selected data size. Estimates are indicative and may vary with device load and
-memory availability. Results include FOI summaries, significant frequency bands
-and selectable IBC curves, rendered locally without external services.
+Once the environment is configured, the following commands can be executed directly:
 
-Run history is retained across application restarts. Deletion requires
-confirmation and moves the selected run's result, catalogue entry and managed
-configuration to the Windows Recycle Bin or macOS Trash. Source files and
-imported copies are retained. macOS may require permission for Terminal to
-control Finder. Backups of run history must include both `.runtime/runs/` and
-`output/`.
+```bash
+.venv/bin/python3 -B main.py --list
+.venv/bin/python3 -B main.py --config config.local.json
+.venv/bin/python3 -B local_gui.py
+```
 
-### Console Operation and Analysis Scope
+Prepare `config.local.json` using `examples/config.json` as a template before running a configured analysis. Console mode reads files from the project `input/` directory. Double-clicking `Run-Console.command` also starts the text interface.
 
-Use `Run-Console.bat` on Windows or `Run-Console.command` on macOS. Both launchers
-check and prepare dependencies before starting console interaction. Input files
-are read from `input/` or its immediate group subdirectories. Press Enter to
-accept a default value, or enter `q` to exit.
+### Dependency Checks and Environment Management
 
-For repeated analysis with fixed parameters, create `config.local.json` using
-`examples/config.json` as a template. Input paths are relative to `input/`.
-Execute `.venv/bin/python3 -B main.py --config config.local.json` on macOS or
-`.\.venv\Scripts\python.exe -B main.py --config config.local.json` on Windows.
+- Windows and macOS share `bootstrap.py`, which checks the Python version, dependency versions and actual package imports before each launch.
+- Required versions are `numpy==2.2.6`, `scipy==1.15.3` and `h5py==3.15.1`. Packages with the correct version that import successfully are retained. Missing or incompatible packages are installed at the required versions; packages that cannot be imported are reinstalled individually.
+- Dependencies are installed in the **project-specific `.venv`**. Packages in the system Python or other applications' environments are neither reused nor modified.
+- If pip is missing, it is installed automatically. If dependencies need installation and pip is outdated, the launcher downloads a fixed official wheel, verifies its SHA-256 checksum and updates pip inside the project environment. It does not access the network solely to update pip when all dependencies are usable.
+- A damaged, incompatible or foreign-system `.venv` is backed up to `.runtime/venv-backup-*` before recreation. Input files, output files and run history are preserved. If a download fails, rerun the launcher. Analysis starts only after the environment checks pass.
+- Initial installation and dependency repair require Internet access. Once configured, the environment supports offline analysis. Temporary files and download caches are stored in `.runtime/`.
 
-FOI requires source-matched short and long channels. Short-channel classification
-follows the source project's detector-ID-above-15 convention. The pipeline does
-not align triggers, resample inputs, segment conditions, perform group-difference
-testing or apply SCI-based channel exclusion. The algorithm scope and limitations
-are specified in the corresponding section of this manual.
+To check and install dependencies without starting the application on Windows:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Run-FNIRS.ps1 -SetupOnly
+```
+
+The macOS equivalent is `bash Run-FNIRS.command --setup-only`. When migrating the project to another device, configure the runtime environment again on that device.
+
+### Web Interface Workflow
+
+The following procedure applies to both Windows and macOS. English button labels are used below; select **English** from the language menu at the top right if required.
+
+1. If the browser does not open automatically, copy the `http://127.0.0.1:port/` address displayed in the launcher window into the browser address bar.
+2. Within a Group, click **Select files** to select multiple files, or select files individually by row. Each Group must contain at least two synchronized recordings. Click **Add Group** to create additional groups.
+3. Click **Next: select pairs**, enter a task name, and configure participant pairs, age, HbO/HbR/HbT, channels and FOI analysis. Review the file mapping and estimated duration, then click **Start analysis**.
+4. Monitor elapsed time, estimated remaining time and progress. On completion, click **View result charts**. Previous results and complete JSON downloads are also available through **Run history**.
+5. After analysis has finished, click **Quit app** at the top right, then close the browser and launcher windows.
+
+Keep the launcher window open throughout analysis. Closing the browser does not stop the background task; revisit the original address to view its status. Unsubmitted Group drafts are not retained after a page refresh. Forcibly closing the launcher may interrupt analysis and leave saved checkpoints marked `running`.
+
+The console launchers are **`Run-Console.bat`** on Windows and **`Run-Console.command`** on macOS. Both check and install dependencies before starting. Enter `q` to exit interaction, or press Ctrl+C to interrupt calculation. All modes preserve source files and save a separate result for each run.
+
+### Interface Language Settings
+
+The language menu at the top right supports **Simplified Chinese, Traditional Chinese, English, Japanese, Thai and Korean**. Selecting a language immediately updates forms, validation messages, device estimates, run status, history, result charts and deletion confirmation. No page refresh, file re-upload or analysis restart is required.
+
+Language changes preserve selected files, Group / Signal order, task names, analysis parameters, participant pairs and chart channel selections. The preference is stored in `.runtime/preferences.json` and remains effective after a page refresh, application restart or server-port change. Simplified Chinese is the default on first launch.
+
+File names, custom labels, Group / Signal identifiers and result JSON fields do not change with the interface language. Common operation errors are translated; diagnostics from underlying libraries and the operating system retain their original text for troubleshooting. Unrecognized diagnostics are appended to the error explanation in the selected language. Language settings apply only to the web interface, not to console interaction. All translations are bundled with the project for offline use, without additional dependencies.
+
+### Run Monitoring and Result Management
+
+#### Runtime Estimation
+
+On the settings page, the application reads the CPU model, logical core count and currently available memory, and inspects the input sample count, sampling rate, channel count and selected pairs. A synthetic-signal benchmark then measures local wavelet-computation performance. The benchmark is used only for performance calibration and does not generate analysis charts or result JSON files.
+
+Estimated duration is displayed as a **range**. The benchmark usually takes several seconds to half a minute; slower devices may require more time. Calibration results for the same device and workload are cached for 15 minutes. Click **Benchmark and estimate** to repeat the measurement. Estimates update after parameter changes, and calibration is repeated after migration to another device. The algorithm currently uses the CPU, not the GPU.
+
+During analysis, the optimized Windows path updates remaining-time estimates using the number of completed curves. The macOS reference path may not update progress within a group calculation. A separate statistical stage is displayed when FOI processing begins. Power mode, background activity, memory pressure and file structure can affect actual duration; estimates are provided for reference only. If the estimated range is exceeded, the application continues to display the running state. Completion is determined by the actual calculation result. Subsequent runs of similar size on the same device also use previous elapsed times for correction; older results without device information do not contribute to this correction.
+
+#### Result Preview
+
+- **FOI overview:** Ranges of the three predefined bands, proportions of significant frequency bins and minimum corrected p-values.
+- **Significant frequency bands:** A logarithmic frequency display consistent with the original fNIRS project's result view.
+- **Per-frequency statistical curves and tables:** Corrected p-values and detected bands. The chart display of `−log10(p)` is capped at 300; original values are retained in full in the JSON.
+- **IBC curves:** Results selected by Group, participant pair and the channels on both sides. Curves are read directly from the result data, without resampling, recalculation or synthetic substitution.
+- **File mapping:** Group → Signal → file name, together with parameters and short-/long-channel assignments.
+
+IBC-only runs support curve preview. Failed runs retain error information and any saved partial results for inspection. Charts are rendered locally using SVG, without an external CDN, Node.js or online service. The local server reads the result JSON and sends only statistical summaries and the selected curve to the browser. Downloads contain the complete original JSON.
+
+#### Run History Retention and Deletion
+
+**Run history** is retained indefinitely by default and remains available after restarting the page or application. Results saved in `output` by earlier versions or the CLI are added to the list automatically. Running tasks cannot be deleted.
+
+Click **Delete** for a run to review the deletion scope and confirm the operation. On confirmation, that run's result JSON, run record and task configuration managed by current versions are moved to the **Windows Recycle Bin / macOS Trash**. **Original files and imported copies in `input/.gui` are retained**; other tasks are unaffected. macOS uses Finder to move files and may initially require permission for Terminal to control Finder. If permission is denied, an error is displayed and files not yet moved are retained; the application does not perform permanent deletion. To restore a run, restore the files to their original locations and refresh the list. Permanent deletion is performed by the user through the operating system.
+
+History indexes, logs and timing information in `.runtime/runs/` are persistent run data. Back up or migrate both `output/` and `.runtime/runs/` to preserve the complete history. Retain `input/` as well if analysis must be repeated using an existing configuration. These local data are excluded from Git tracking.
+
+### Group and Signal Configuration
+
+- **Group:** A set of synchronously acquired recordings, such as `CH004` or `CH005`. Group names are editable and must be nonempty and unique. Groups organize and aggregate recordings; they do not imply a between-group difference test.
+- **Signal:** One input file within a Group, numbered sequentially as `Input_1`, `Input_2`, and so on. Signal identifies an input file; HbO/HbR/HbT is configured separately under **Chromophore**.
+- After multiple files are selected, the interface displays the Input identifier for each file. Use **↑ / ↓** to reorder rows, replace individual files, or add and remove Signals. Identifiers update automatically with the row order and do not require manual entry.
+- The same Input identifier should represent the same role or position in every Group. For example, if `Input_1=mother` and `Input_2=infant`, retain that mapping across all Groups.
+- Pairing occurs **within each Group**. Selecting `Input_1 ↔ Input_2` applies that pair to every Group. When Group sizes differ, only identifiers present in all Groups are offered for explicit pairing. **Analyze all pairs within each Group** calculates all participant pairs separately within each Group.
+- The pre-run review table displays **Group → Signal → file name**. The result field `groups[].signals` retains the same mapping. The order of the `groups[].files` parameter array defines Signal order.
+
+Configuration example:
+
+| Group | Signal | File |
+|---|---|---|
+| CH004 | Input_1 | CH004_subj1_001.nirs |
+| CH004 | Input_2 | CH004_subj2_001.nirs |
+| CH005 | Input_1 | CH005_subj1_001.nirs |
+| CH005 | Input_2 | CH005_subj2_001.nirs |
+
+The web interface accepts local files from any accessible location, without requiring prior directory reorganization. Selected files are copied to `input/.gui/unique-directory/original-filename`; each copy is stored separately to prevent overwriting files with the same name. Transfers are limited to the local `127.0.0.1` service and do not upload data to the cloud. The maximum individual file size is 2 GB, and file names within a Group must be unique. Removing a Signal only removes its current Group association. Imported copies remain in `input/.gui` and may be deleted manually after all analyses have finished.
+
+If files are already arranged in `input` according to the next section, click **Import input folder** to generate Groups automatically. This replaces the current Group draft and excludes the hidden `.gui` directory from scanning. Group names and Input order remain editable after import.
+
+### Input Directory and File Specifications
+
+Folder import and console mode use the following directory structures.
+
+For a single Group, place files in the `input` root:
+
+```text
+input/
+  person_01.nirs
+  person_02.nirs
+```
+
+For multiple Groups, each immediate subdirectory represents one Group, and each file within it represents one Input:
+
+```text
+input/
+  Group_A/
+    person_01.nirs
+    person_02.nirs
+  Group_B/
+    person_01.nirs
+    person_02.nirs
+```
+
+Root-level files and subdirectories may coexist and are treated as separate Groups. Only one subdirectory level is scanned; deeper directories are not searched recursively. Files are sorted by name, and the interface displays their `Input_1`, `Input_2`, etc. mappings. Every selected Group must contain at least two files.
+
+#### Input File Formats
+
+- `.nirs` files must use **MATLAB v7.3 / HDF5** format and contain root fields `d` (light intensity), `t` (time in seconds), `s` (stimulus markers) and `SD`.
+- `SD` must contain at least `MeasList` and `Lambda`. The current workflow requires two wavelengths.
+- Preprocessed `.mat` files may use a `Homer` group or the root structure and must contain the fields above plus `conc`. The MATLAB dimensions of `conc` are `time × hemoglobin component × channel`.
+- Older non-HDF5 MAT files and SNIRF files are not supported. Changing a file extension does not convert its format.
+- Files within a Group must be synchronized in advance and have matching sampling rates and channel layouts. The application checks sampling intervals, sampling rates and channel ranges. **It does not automatically align recordings using triggers or resample inputs.**
+- If paired recordings have different lengths, calculations use the shorter length for that participant pair and record a warning. Cross-group FOI statistics require consistent probe layouts; matching sampling rates and recording durations are recommended. If Groups produce frequency arrays of different lengths, the application preserves IBC results and reports that FOI results cannot be combined.
+
+### Command-Line Parameters
+
+| Prompt | Example / default | Description |
+|---|---|---|
+| Groups | `all` or `1,2` | Select the Groups found during scanning |
+| Age | `7` | Age in years, used for DPF calculation from raw light intensity; one age applies to the entire run |
+| Chromophore | `1` | `1=HbO`, `2=HbR`, `3=HbT`; separate from Signal file identifiers |
+| Connections | `all` or `1-2,1-3` | Participant pairs to analyze within each Group; Input numbering starts at 1 |
+| Channels | `all`, `1,2,5` or `1-5` | The channel set selected for both members of each pair |
+| Run FOI | `y` | Whether to perform long-minus-short-channel statistics after IBC; `n` outputs IBC only |
+| Advanced settings | `n` | Retain default frequency limits, trimming, sampling repetitions and other settings |
+
+The `all` connection setting selects every unique pair of different participants within each Group. Explicitly selected connections must exist in every selected Group.
+
+Channel calculations include all combinations of the selected channels on both participants. For example, three selected channels produce `3 × 3 = 9` cross-channel combinations per participant pair. With 33 channels and six participant pairs, the total is `33 × 33 × 6 = 6534` coherence curves. Longer recordings and additional combinations increase processing time and memory requirements.
+
+Advanced defaults are a frequency range of `0.0099–2.01 Hz`, trimming of `0` seconds at each end, `500` FOI sampling repetitions and random seed `42`. The maximum analysis frequency must be below half the input sampling rate.
+
+**FOI analysis requires matching short and long channels.** Following the source project's probe convention, channels with detector identifiers `>15` in `SD.MeasList` are classified as short channels and matched by source identifier. This rule does not classify channels by physical distance. If the input contains no short channels, set `Run FOI = n` to perform IBC analysis only.
+
+### JSON Output
+
+Each run generates a separate result file. The principal fields are listed below.
+
+| Field | Contents |
+|---|---|
+| `status` | `finished`, `failed` or `cancelled`; checkpoints saved during processing are marked `running` |
+| `parameters` | Complete run parameters, Groups and relative file paths |
+| `algorithmSource` | Source version and SHA-256 hashes of the numerical modules |
+| `groups[].records[]` | `subjectPair`, `channelPair`, `condition`, `frequency` and `coherence` |
+| `groups[].signals[]` | `signalName` (Input identifier), `fileName` (original file name) and `file` (path relative to input) |
+| `groups[].shortChannels/longChannels` | Short and long channels identified using the source probe convention |
+| `totalRecordCount` | Total number of IBC curve records |
+| `foi` | Per-frequency p-values, corrected p-values, significance flags, predefined/detected bands and sampling stability |
+| `warnings` | Length truncation, invalid channel combinations and other warnings |
+| `error` | Failure reason, included only on failure or interruption |
+| `elapsedSeconds` | Run duration in seconds |
+
+Result files use UTF-8 encoding. Non-finite NaN/Infinity values are converted to standard JSON `null`. All successfully computed IBC records are retained without the original web version's record-count truncation. A checkpoint is saved after each Group completes. If subsequent FOI processing fails, completed IBC results remain available and the overall status is marked `failed`. Configuration JSON syntax errors or interactive input errors occurring before analysis starts are reported only in the console window.
+
+The dimensions of `foi.ppStats` are `frequency × channel-exclusion proportion × sample size`; those of `foi.indexSum` are `sample size × channel-exclusion proportion × predefined band`. This application uses only exclusion proportion 0. The predefined FOIs are frequency-array index ranges `27–36`, `44–58` and `69–81`, not fixed intervals in Hz. Read the output frequency values to determine their actual ranges.
+
+### Algorithm Workflow and Scope
+
+```text
+Read local files → Step removal → Optical density → DPF / HbO, HbR, HbT
+                 → Morlet wavelet squared coherence for selected participant/channel pairs
+                 → Time-averaged IBC
+                 → Long-channel IBC − Matched short-channel IBC
+                 → Per-frequency right-tailed one-sample t-test → Bonferroni correction
+                 → Random-sampling stability → JSON
+```
+
+The application retains the following implementations and limitations of the source project:
+
+- Raw-data preprocessing uses an approximate extinction-coefficient table and step removal. It does not apply wavelet motion-artifact correction and is not a strictly equivalent implementation of the complete Homer/MATLAB workflow.
+- Each file is treated as one condition; recordings are not segmented using `s` triggers. Records from different Groups are aggregated during FOI processing, without a Group A versus Group B difference test.
+- FOI t-tests aggregate channel-contrast columns without first averaging by participant pair. Multiple channel contrasts should not be treated directly as independent participants.
+- Sampling stability is assessed by repeatedly sampling participant pairs and rerunning the test. It does not construct a null distribution by shuffling condition labels, and SCI-driven proportional channel exclusion is not implemented.
+- IBC is wavelet squared coherence in the range 0–1. It is not a model prediction, diagnostic score or final clinical conclusion.
+
+The local application adds input validation, strict JSON output, complete record retention and reproducible random seeds. Numerical modules in `fhsf/` remain unchanged from the recorded source version. On Windows, `compact_ibc.py` schedules the original wavelet and smoothing kernels, reuses single-signal preparation results, copies required arrays to release FFT zero-padding storage, and retains the complete scale-smoothing boundaries required for the output frequencies. **All selected files, channels, samples and output frequencies are retained at the original floating-point precision.** macOS uses the original library's uncached, single-threaded reference path.
+
+The optimized Windows path processes Groups sequentially, with up to six concurrent channel-pair calculations. The signal cache is managed by actual array byte size and is limited to 25% of initially available memory, capped at 8 GB, with additional space reserved for temporary calculation arrays. This is a cache limit, not a limit on total process memory. Approximately every five seconds, the optimized path updates the web log with completed channel-pair counts, percentages and cache size. `groups[].execution` records the execution engine and scheduling options. Optimization rationale and equivalence checks are documented in [OPTIMIZATION.md](OPTIMIZATION.md).
+
+### Command-Line Execution and Repeated Runs
+
+To prepare the environment manually on Windows:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -B main.py
+```
+
+Virtual-environment activation is not required. To inspect discovered input files after installation:
+
+```powershell
+.\.venv\Scripts\python.exe -B main.py --list
+```
+
+For repeated analysis with fixed parameters, create `config.local.json` using `examples/config.json` as a template. Replace placeholder file names with actual input paths, then run:
+
+```powershell
+.\.venv\Scripts\python.exe -B main.py --config config.local.json
+```
+
+Input paths in configuration files are always relative to the project `input/` directory, not to the configuration file's directory. The repository provides a parameter template and does not include real recordings. The `parameters` object from an existing result JSON can be used as a subsequent run configuration. Save custom configurations as `config.local.json`, which is excluded from Git tracking. Example configurations committed to the repository should retain placeholder file names.
+
+### Project Structure
+
+```text
+Run-FNIRS.bat / Run-FNIRS.ps1   Windows GUI launcher, virtual environment and dependency setup
+Run-Console.bat               Windows console launcher
+Run-FNIRS.command             macOS GUI launcher and Python detection
+Run-Console.command           macOS console launcher
+bootstrap.py                  Shared dependency checks, installation, repair and startup
+local_gui.py / web/index.html Local server, web structure and background analysis scheduling
+web/app.js                    File selection, parameter settings and analysis controls
+web/i18n.js / locales.json    Six-language dictionaries, switching and preference persistence
+web/results.js / results.css  Timing estimates, run history, FOI charts and selectable IBC curves
+runtime_estimate.py           Device benchmarks, workload estimation and local history correction
+run_store.py                  Persistent records, result retrieval and Recycle Bin / Trash operations
+main.py                       Console interaction and parameter loading
+pipeline.py                   Local grouping, input validation, IBC/FOI invocation and JSON output
+execution.py                  Original-library cache and parallel options based on available memory
+compact_ibc.py                Windows default cache, exact scale boundaries and channel-pair scheduling
+fhsf/                         Original numerical algorithm modules
+input/                        Local input data
+output/                       Result JSON files from individual runs
+examples/config.json          Non-interactive configuration example
+tests/                        Synthetic-data tests and numerical consistency tests
+ALGORITHM_SOURCE.json         Source commit and numerical-module file hashes
+NOTICE.md / licenses/         Source attribution and existing third-party license information
+.runtime/runs/                Persistent local run records and logs; excluded from Git
+.runtime/preferences.json     Local language preference; excluded from Git
+.github/workflows/launchers.yml Windows / macOS launcher and regression checks
+.venv/ / .runtime/            Environment, timing caches and temporary test files; excluded from Git
+```
+
+Data in `input` and `output`, logs, virtual environments, `.env` and `*.local.json` are excluded by Git ignore rules; only `.gitkeep` is tracked in the two data directories. Store input copies in `input` and analysis results in `output` to keep local data outside version control.
+
+### Troubleshooting
+
+- **No compatible Python detected on Windows:** The launcher installs a compatible version automatically. If institutional policy prevents installation, an administrator should install standard 64-bit Python 3.10–3.13 before the launcher is run again.
+- **No compatible Python detected on macOS:** Install standard universal2 Python as described in the macOS installation section, then run the `.command` launcher. Apple's system Python and Python 3.14 or later are outside the supported configuration.
+- **macOS script cannot be launched by double-clicking:** Open Terminal in the project directory and execute `bash Run-FNIRS.command`, or grant execution permission as described in the installation section.
+- **Certificate error during a macOS download:** Execute `Install Certificates.command` supplied by the official installer. Retain SSL certificate verification. If the institutional network requires a proxy, use its approved proxy configuration.
+- **Local web interface does not open automatically:** Copy the `http://127.0.0.1:port/` address from the launcher window into the browser address bar. The port is selected automatically; public network access is not required.
+- **Group draft is lost after a page refresh:** Unsubmitted Groups exist only in the current page and must be configured again. Submitted task status remains available.
+- **Dependency download fails:** Check network and proxy settings, then rerun the launcher. Previously downloaded files are reused from the cache where available. Analysis does not start until dependency checks pass.
+- **No input files detected:** Verify file extensions and directory depth, and ensure each Group contains at least two recordings. Use `main.py --list` to inspect scan results.
+- **HDF5 / file signature error:** The input is not in the supported MATLAB v7.3/HDF5 format. Export a compatible file from the data-generation software.
+- **FOI channel matching fails:** Verify probe identifiers, short/long channels and the selected channel set. Select IBC-only if only coherence is required.
+- **Long processing time or temporarily unchanged progress:** Workload increases with participant pairs, channel combinations and recording length. The optimized Windows path updates progress periodically; progress may remain unchanged during signal preparation or a macOS reference calculation for one Group.
+- **Virtual environment is unusable after moving the directory:** Rerun the launcher. The unusable `.venv` is backed up to `.runtime/venv-backup-*` before recreation. Retain data in `input`, `output` and `.runtime/runs`.
+
+### Validation and Maintenance
+
+Windows automated-test command:
+
+```powershell
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+```
+
+Tests use temporary synthetic data to check the complete IBC/FOI workflow, agreement with direct algorithm calls, consistency of cached and batched paths, input preservation, error JSON output, parameters and format validation. Numerical-module hashes are compared with `ALGORITHM_SOURCE.json`. Temporary test files are written to `.runtime/tests`.
+
+Validation records are documented in [VALIDATION.md](VALIDATION.md). Changes to parameters, input formats, installation procedures or output fields should be reflected in this manual and the relevant tests.
+
+[Windows/macOS × Python 3.11/3.13 automated checks passed](https://github.com/yytfjtyphoon/Fnir-Analysis/actions/runs/46836048788), covering initial installation, dependency reuse with package-index access disabled, algorithm regressions, and local web-service startup and shutdown through the launchers. Remote macOS tests used Apple Silicon. The scope of Intel Mac and Finder desktop validation is specified in [VALIDATION.md](VALIDATION.md).
+
+Add new interface text to all six language dictionaries in `web/locales.json`, and reference it using `t(key, parameters)` or HTML `data-i18n` attributes. Dictionaries must use matching keys and `{parameter}` placeholders. `tests/test_i18n.py` checks dictionary consistency, interface references and preference persistence. JavaScript syntax can be checked with `node --check web/app.js`, `node --check web/i18n.js` and `node --check web/results.js`. Node.js is used only for development validation and is not a user runtime dependency.
+
+On 2026-12-02, the complete web workflow was validated using real example recordings: two Groups of four files, 33 channels and six participant pairs per Group. The run produced 13,068 IBC curves and performed 500 FOI sampling repetitions, with statuses marked `finished`. Measured duration on the test computer was approximately 31 minutes 14 seconds, and peak process working set was approximately 8.55 GiB. These measurements apply only to that input and test device and should not be used directly to predict performance on another device. The optimization retains the original algorithm and the complete selected input scope; exact numerical comparisons are documented in [OPTIMIZATION.md](OPTIMIZATION.md).
