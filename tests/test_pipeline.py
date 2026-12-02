@@ -90,6 +90,7 @@ class PipelineTests(unittest.TestCase):
         result = json.loads(path.read_text(encoding='utf-8'))
         self.assertEqual(result['status'], 'finished')
         self.assertEqual(result['groups'][0]['execution']['engine'], 'reference')
+        self.assertFalse(result['groups'][0]['execution']['use_cache'])
 
     def test_later_group_failure_preserves_completed_group_and_count(self):
         group = self.input / 'broken_group'

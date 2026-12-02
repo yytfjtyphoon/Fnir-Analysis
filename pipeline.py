@@ -212,6 +212,8 @@ def analyze(config: dict, input_dir: Path, output_dir: Path, progress: Callable[
             # macOS, where compact copies can change the last floating-point bit.
             if sys.platform == 'darwin' or os.environ.get('FNIRS_IBC_ENGINE', 'compact') == 'reference':
                 execution = execution_options(cells, channels, pairs, cfg['mrs'], 1 / homers[0].fs)
+                if sys.platform == 'darwin':
+                    execution.update(use_cache=False, shared_cache=False, pair_chunk_size=1, parallel_workers=1)
                 with cache_environment(execution['shared_cache']):
                     records = compute_ibc_channel_level(cells, channels=channels, subject_pairs=pairs,
                         mrs=cfg['mrs'], index_base=1, dt=1 / homers[0].fs,

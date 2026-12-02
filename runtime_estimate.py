@@ -7,12 +7,14 @@ import math
 import os
 import platform
 import statistics
+import sys
 import time
 
 import h5py
 import numpy as np
 
-from compact_ibc import _pair, _plans, _prepare
+from compact_ibc import ENGINE_VERSION, _pair, _plans, _prepare
+from fhsf.ibc import compute_channel_pair_coherence
 from execution import available_memory_mb
 from pipeline import validate_config, write_json
 
@@ -28,7 +30,8 @@ def device_info():
             pass
     info = {'cpu': cpu, 'logicalCores': os.cpu_count() or 1,
             'availableMemoryMB': available_memory_mb(), 'engine': 'CPU / float64'}
-    identity = [platform.node(), cpu, info['logicalCores'], platform.machine(), np.__version__]
+    info['executionEngine'] = 'reference-uncached' if sys.platform == 'darwin' else ENGINE_VERSION
+    identity = [platform.node(), cpu, info['logicalCores'], platform.machine(), np.__version__, info['executionEngine']]
     info['deviceKey'] = hashlib.sha256(json.dumps(identity).encode()).hexdigest()[:20]
     return info
 
@@ -88,6 +91,20 @@ def calibrate(n, dt, frequency, memory_mb):
     # never takes patient signal values or writes synthetic analysis results.
     n = min(n, 32768 if memory_mb >= 8192 else 4096)
     rng = np.random.default_rng(128)
+    if sys.platform == 'darwin':
+        # Benchmark the same uncached library path used by the Mac pipeline;
+        # charge signal preparation to every channel pair, just as in that path.
+        n = min(n, 4096)
+        left, right = rng.normal(size=n), rng.normal(size=n)
+        frequencies, _ = compute_channel_pair_coherence(left, right, dt=dt, freq_range=frequency)
+        timings = []
+        for _ in range(3):
+            started = time.perf_counter()
+            compute_channel_pair_coherence(left, right, dt=dt, freq_range=frequency)
+            timings.append(time.perf_counter() - started)
+        return {'samples': n, 'prepareSeconds': 0, 'pairSeconds': statistics.median(timings),
+                'workers': 1, 'frequencyCount': len(frequencies), 'cacheMB': 0,
+                'bytesPerSignal': 0, 'measuredAt': time.time(), 'engine': 'reference-uncached'}
     transform,smooth,cropped,indices,scale_slice,selected = _plans(n,dt,frequency)
     started=time.perf_counter()
     left=_prepare(rng.normal(size=n),dt,transform,smooth,indices,scale_slice)
