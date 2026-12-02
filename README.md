@@ -20,13 +20,41 @@ BAT 会自动创建项目专用的 `.venv` 并安装上述依赖。**BAT 不负�
 1. 解压或克隆本项目到本地普通文件夹，例如 `C:\fnirs-cli`。
 2. 双击 **`Run-FNIRS.bat`**。首次安装依赖可能需要几分钟，随后自动打开本地网页；如浏览器未打开，可复制启动窗口中的本地网址。
 3. 在 Group 中点击 **选择多份文件**，或逐行选择文件；每组至少两份同步记录。需要更多组时点击 **新增 Group**。
-4. 点击 **下一步**，选择配对、年龄、HbO/HbR/HbT、通道和是否执行 FOI；核对文件表后点击 **开始分析**。
-5. 页面显示运行日志、完成状态及结果文件名。点击 **打开 output 文件夹** 查看 JSON。
+4. 点击 **下一步**，填写任务名称，选择配对、年龄、HbO/HbR/HbT、通道和是否执行 FOI；核对文件表及预计用时后点击 **开始分析**。
+5. 运行时查看已用时间、预计剩余时间及进度。完成后点击 **查看结果图**；也可在 **运行记录** 中打开历史结果、下载完整 JSON。
 6. 分析结束后点击页面右上角 **退出程序**，再关闭浏览器及启动窗口。
 
 分析期间保持启动窗口开启。关闭网页不会停止后台任务，重新打开同一网址可查看状态；未提交的分组草稿不跨页面刷新保存。请不要强行关闭启动窗口，否则当前分析可能中断，已有检查点可能仍显示 `running`。
 
 如需原来的命令行交互，双击 **`Run-Console.bat`**；该模式仍从 `input` 自动发现文件。输入 `q` 退出交互，Ctrl+C 中断计算。所有模式都不会修改源文件或覆盖上一次结果。
+
+## 预计用时、结果图及运行记录
+
+### 预计用时
+
+进入参数页后，程序读取本机 CPU 型号、逻辑核心数和当前可用内存，并检查文件中的采样点数、采样率、通道数及所选配对。随后使用短暂的合成信号计算来测量本机实际小波处理速度；它仅用于性能校准，不会生成可被误认为分析结果的图表或 JSON。
+
+页面显示预计用时的**范围**。短测一般需要数秒至半分钟，较慢设备可能更久；相同设备和工作规模的短测缓存保留 15 分钟，点击 **检测设备并估算** 可强制重新测量。更改参数后自动更新；移动到不同电脑后重新校准。当前算法使用 CPU，不使用 GPU。
+
+开始分析后按实际完成曲线数更新预计剩余时间；进入 FOI 时显示单独的统计阶段。电源模式、后台任务、内存压力和不同文件布局会影响耗时，估算不是完成期限。若超过估计范围，页面继续显示计算状态，不会把计时归零当作任务完成。同一设备后续相近规模的任务还会参考已完成运行的实际耗时；旧版没有设备记录的结果不用于这项校正。
+
+### 结果预览
+
+- **FOI 概览**：三个预设频段的范围、显著频率点比例及最小校正 p 值。
+- **显著频段图**：使用对数频率坐标，与原 fNIRS 项目的结果展示一致。
+- **逐频率统计曲线及表格**：显示校正 p 值及检测频段；绘图中的 `−log10(p)` 最高显示到 300，完整原值仍在 JSON 中。
+- **IBC 曲线**：切换 Group、人员配对、两侧通道查看对应真实结果。曲线不做重采样、重新计算或模拟替换。
+- **文件对应关系**：保留 Group → Signal → 文件名、参数与长短通道。
+
+仅 IBC 的运行也可查看曲线；失败运行可查看错误和已保存的部分结果。图表使用本地 SVG 渲染，不依赖外部 CDN、Node.js 或联网服务。大 JSON 由本地服务读取，网页仅接收统计摘要和当前选中的曲线，下载时仍为完整原始 JSON。
+
+### 保留与删除
+
+**运行记录** 默认长期保留，重启网页或程序后仍可查看。旧版及 CLI 在 `output` 中保存的结果会自动加入列表。运行中的任务不能删除。
+
+点击某行 **删除** 后会先说明范围，再由用户确认：将该次结果 JSON、运行记录以及新版本管理的任务配置移到 **Windows 回收站**。**原始文件和 `input/.gui` 导入副本不会删除**，其他任务不受影响。需要恢复时在回收站还原到原位置，再刷新列表；需要永久清理时由用户自行清空回收站。不支持回收站的位置会提示失败，不会改为永久删除。
+
+历史索引、日志和估时信息保存在 `.runtime/runs/`，请勿将这个目录当作可随意删除的缓存。备份或搬迁完整历史时应同时保留 `output/` 与 `.runtime/runs/`；要复跑旧配置还需保留 `input/`。这些本地数据都被 Git 忽略。
 
 ## Group 和 Signal 如何指定
 
@@ -177,6 +205,9 @@ py -3.11 -m venv .venv
 Run-FNIRS.bat / Run-FNIRS.ps1  Windows GUI 启动、虚拟环境及依赖准备
 Run-Console.bat                保留原有命令行交互入口
 local_gui.py / web/index.html 本地网页、文件导入及后台分析调度
+web/results.js / results.css  估时、运行记录、FOI 图表和可切换 IBC 曲线
+runtime_estimate.py            设备短测、工作规模估算和本机历史校正
+run_store.py                   持久化记录、结果读取及 Windows 回收站删除
 main.py                       命令行交互与参数读取
 pipeline.py                   本地分组、输入验证、IBC/FOI 调用及 JSON 输出
 execution.py                  按可用内存选择原算法的缓存与并行选项
@@ -188,7 +219,8 @@ examples/config.json          非交互配置示例
 tests/                        人工合成数据测试和计算一致性测试
 ALGORITHM_SOURCE.json         来源提交及数值模块文件哈希
 NOTICE.md / licenses/         来源与已有第三方许可说明
-.venv/ / .runtime/            自动建立的环境、缓存及测试临时文件（不入 Git）
+.runtime/runs/                本机运行记录及日志（长期保留，不入 Git）
+.venv/ / .runtime/            环境、估时缓存及测试临时文件（不入 Git）
 ```
 
 `input`、`output` 的内容、日志、虚拟环境、`.env` 和 `*.local.json` 均被 Git 忽略，仅保留两个数据目录的 `.gitkeep`。请把数据和结果放在这两个目录，避免放到其他未被忽略的位置。
@@ -232,6 +264,14 @@ server. Supported files must use MATLAB v7.3/HDF5 format. Select connections,
 age, chromophore, channels and optional FOI, review the Group/Signal/file table,
 then start. Results go to unique JSON files in `output/`, including explicit
 Signal-to-filename mappings. Keep the launcher open until analysis completes.
+
+The settings page estimates a time range using a short CPU benchmark and the
+selected data size; remaining time updates during computation. Results include
+FOI summaries, significant frequency bands and selectable IBC curves, rendered
+entirely offline. Run history survives restarts. Delete moves only that run's
+result, catalogue entry and managed configuration to the Windows Recycle Bin;
+source files and imported copies are retained. Keep `.runtime/runs/` with
+`output/` when backing up local history.
 
 For console interaction, use `Run-Console.bat`; this mode discovers files in
 `input/` or its immediate group subfolders. Press Enter for defaults or q to quit.

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>fNIRS · 本地分析</title>
+<link rel="stylesheet" href="/assets/results.css">
 <style>
 :root{color-scheme:light;--ink:#18343d;--muted:#637782;--line:#dce5e9;--accent:#087f83;--bg:#f3f6f8}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}button,input,select{font:inherit}button{cursor:pointer;background:white;color:var(--ink);border:1px solid #cbd8dd;border-radius:7px;padding:8px 15px;white-space:nowrap}button:hover{border-color:var(--accent);color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--accent);color:white;border-color:var(--accent)}.primary:hover{color:white;background:#06696d}.quiet{border-color:transparent;background:transparent;color:var(--muted)}.danger{color:#b04340}input,select{border:1px solid #cbd8dd;border-radius:6px;padding:8px 10px;background:white;color:var(--ink)}input:focus,select:focus,button:focus-visible{outline:2px solid #66bcbf;outline-offset:2px}input[type=checkbox]{accent-color:var(--accent)}
@@ -11,8 +12,9 @@ header{background:#fff;border-bottom:1px solid var(--line)}.bar{max-width:1120px
 </style>
 </head>
 <body>
-<header><div class="bar"><div class="brand">fNIRS <span>Hyperscanning · 本地分析</span></div><div class="tools"><span class="badge">仅在本机运行</span><button class="quiet" id="quit">退出程序</button></div></div></header>
+<header><div class="bar"><div class="brand">fNIRS <span>Hyperscanning · 本地分析</span></div><div class="tools"><button class="quiet" id="new-analysis">新建分析</button><button id="show-history">运行记录</button><span class="badge">仅在本机运行</span><button class="quiet" id="quit">退出程序</button></div></div></header>
 <main class="wrap">
+<div id="workflow">
 <h1>将记录组织成 Group 和 Signal</h1>
 <p class="muted">一组同步记录 = 一个 Group；组内每位参与者的一份文件 = 一个 Signal（Input）。</p>
 <nav class="steps"><button class="step active" data-step="0"><b>1</b>选择文件与分组</button><button class="step" data-step="1"><b>2</b>配对与分析参数</button><button class="step" data-step="2"><b>3</b>运行与结果</button></nav>
@@ -24,6 +26,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}.bar{max-width:1120px
 <div class="actions"><small id="counts"></small><button class="primary" id="next">下一步：选择配对 →</button></div>
 </section>
 <section id="settings-page" hidden>
+<div class="panel"><label class="field">任务名称<input id="run-name" maxlength="100" placeholder="例如：CH004 / CH005 · HbO 分析"></label></div>
 <div class="panel"><h2>Signal 配对 / Connections</h2><label><input type="checkbox" id="all-pairs" checked> 分析每组内的所有配对</label><p class="muted" style="font-size:12px;margin:7px 0">配对只发生在同一 Group 内。指定配对时，Input 编号必须在每个 Group 中存在。</p><div class="pairs" id="pairs"></div></div>
 <div class="panel"><h2>分析参数</h2><div class="grid">
 <label class="field">年龄 / Age（岁）<input id="age" type="number" min="0" step="any" value="7"><small>用于原始光强的 DPF 计算。</small></label>
@@ -35,11 +38,16 @@ header{background:#fff;border-bottom:1px solid var(--line)}.bar{max-width:1120px
 <label class="field">首尾各裁剪 / Trim seconds<input id="trimSeconds" type="number" min="0" step="any" value="0"></label><label class="field">FOI 抽样次数 / Repetitions<input id="permutations" type="number" min="0" value="500"></label><label class="field">随机种子 / Seed<input id="seed" type="number" min="0" value="42"></label>
 </div></details></div>
 <div class="panel"><table class="review"><caption>开始前核对：Group → Signal → 文件</caption><thead><tr><th>Group</th><th>Signal</th><th>文件名</th></tr></thead><tbody id="review"></tbody></table></div>
+<div class="panel" aria-live="polite"><div class="row"><h2>预计用时</h2><button id="estimate-button">检测设备并估算</button></div><div id="estimate-view" class="muted">选择好参数后，根据本机计算速度和文件规模估算。</div></div>
 <div class="actions"><button id="back">← 返回修改文件</button><button class="primary" id="run">开始分析</button></div>
 </section>
-<section id="result-page" hidden><div class="panel"><div id="status" class="status">尚未开始分析</div><p id="result-detail" class="muted">配置文件和参数后，点击“开始分析”。</p><div id="stats" class="stats"></div><div id="warnings" class="note" hidden></div><pre id="log" class="log" hidden></pre><div class="actions"><button id="edit">返回设置</button><button id="open-output">打开 output 文件夹</button></div></div></section>
+<section id="result-page" hidden><div class="panel"><div id="status" class="status">尚未开始分析</div><p id="result-detail" class="muted">配置文件和参数后，点击“开始分析”。</p><div id="live-eta" aria-live="polite"></div><div id="stats" class="stats"></div><div id="warnings" class="note" hidden></div><pre id="log" class="log" hidden></pre><div class="actions"><button id="edit">返回设置</button><div class="tools"><button id="view-current" class="primary" hidden>查看结果图</button><button id="open-output">打开 output 文件夹</button></div></div></div></section>
+</div>
+<section id="history-page" hidden><div class="row"><div><h1>本机运行记录</h1><p class="muted">记录和结果会持续保留，重新启动后仍可查看。</p></div><button id="refresh-history">刷新列表</button></div><div id="history-error" role="alert" class="error"></div><div class="panel table-scroll"><table class="review"><thead><tr><th>任务 / 开始时间</th><th>状态</th><th>规模</th><th>用时</th><th>操作</th></tr></thead><tbody id="history-rows"></tbody></table></div></section>
 <footer>所选文件会复制到本机 input/.gui；源文件不变，结果保存至 output。请保持启动窗口开启，完成后点击“退出程序”。</footer>
 </main>
+<dialog id="preview-dialog"><div class="dialog-head"><div><h2 id="preview-title">结果预览</h2><span id="preview-subtitle" class="muted"></span></div><div class="tools"><button id="download-result">下载 JSON</button><button id="close-preview" aria-label="关闭结果预览">关闭</button></div></div><div id="preview-body"></div></dialog>
+<dialog id="delete-dialog"><h2>删除这次运行？</h2><p id="delete-name"></p><p>结果 JSON、运行记录及关联任务配置将移到 Windows 回收站。原始文件及 input 中的导入副本会保留。</p><p class="muted">可在回收站恢复文件；永久清理请自行在回收站操作。</p><div id="delete-error" class="error" role="alert"></div><div class="actions"><button id="cancel-delete">取消</button><button id="confirm-delete" class="danger">移到回收站</button></div></dialog>
 <script>
 'use strict';
 const TOKEN='__LOCAL_TOKEN__';
@@ -77,6 +85,7 @@ function showStep(next){
  try{if(next===1){validateGroups();renderSettings();}message();step=next;
  ['files-page','settings-page','result-page'].forEach((id,i)=>$(id).hidden=i!==next);
  document.querySelectorAll('[data-step]').forEach(el=>el.classList.toggle('active',Number(el.dataset.step)===next));
+ if(next===1&&typeof requestEstimate==='function')requestEstimate();
  }catch(e){message(e.message);}
 }
 function togglePairs(){ $('pairs').hidden=$('all-pairs').checked; }
@@ -121,7 +130,7 @@ function config(){
  if(Array.isArray(result.connections)&&!result.connections.length)throw Error('请至少勾选一个 Signal 配对。');return result;
 }
 function renderJob(job){
- busy=job.state==='running';$('run').disabled=busy;$('edit').disabled=busy;$('quit').disabled=busy||uploading;
+ busy=job.state==='running';$('run').disabled=busy;$('edit').disabled=busy;$('quit').disabled=busy||uploading||(typeof estimationBusy!=='undefined'&&estimationBusy);
  const states={idle:'尚未开始分析',running:'正在分析，请保持启动窗口开启',finished:'分析完成',failed:'分析失败，请查看下方原因'};
  $('status').className='status '+(job.state==='finished'?'success':job.state==='failed'?'error':'');
  $('status').innerHTML=(busy?'<span class="spin"></span>':'')+states[job.state];
@@ -129,13 +138,15 @@ function renderJob(job){
  const s=job.summary;$('stats').innerHTML=s?`<div><strong>${s.groups}</strong><small>已完成 Group</small></div><div><strong>${s.records}</strong><small>IBC 曲线</small></div><div><strong style="font-size:20px">${escapeHtml(s.foi||'—')}</strong><small>FOI 状态</small></div>`:'';
  const notes=s?[...(s.warnings||[]),...(s.error?[s.error]:[])]:[];$('warnings').hidden=!notes.length;$('warnings').textContent=notes.join('\n');
  $('log').hidden=!job.lines.length;$('log').textContent=job.lines.join('\n');$('log').scrollTop=$('log').scrollHeight;
+ if(typeof renderLive==='function')renderLive(job);
 }
 async function poll(){try{const job=await api('/api/status');renderJob(job);if(job.state==='running')pollTimer=setTimeout(poll,1000);}catch(e){message('无法连接本地程序。请检查启动窗口是否仍然打开。');}}
-$('run').onclick=async()=>{try{const body=config();$('run').disabled=true;await api('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});busy=true;showStep(2);clearTimeout(pollTimer);await poll();}catch(e){$('run').disabled=false;message(e.message);}};
+$('run').onclick=async()=>{try{const body=config();$('run').disabled=true;await api('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({config:body,name:$('run-name').value})});busy=true;showStep(2);clearTimeout(pollTimer);await poll();}catch(e){$('run').disabled=false;message(e.message);}};
 $('open-output').onclick=async()=>{try{await api('/api/open-output',{method:'POST'});}catch(e){message(e.message);}};
 $('quit').onclick=async()=>{if(busy||uploading)return;try{await api('/api/quit',{method:'POST'});clearTimeout(pollTimer);document.body.innerHTML='<main class="wrap"><h1>本地程序已退出</h1><p>可以关闭此页面。输入副本保留在 input，结果保留在 output。</p></main>';}catch(e){message(e.message);}};
 groups.push(newGroup());renderGroups();
 api('/api/status').then(job=>{renderJob(job);if(job.state!=='idle'){showStep(2);if(busy)pollTimer=setTimeout(poll,1000);}}).catch(e=>message(e.message));
 window.addEventListener('beforeunload',e=>{if(busy||uploading){e.preventDefault();e.returnValue='';}});
 </script>
+<script src="/assets/results.js"></script>
 </body></html>
