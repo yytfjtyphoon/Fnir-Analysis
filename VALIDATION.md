@@ -3,13 +3,15 @@
 ## 2026-12-02：Windows / macOS 自动依赖启动器
 
 - Windows BAT/PowerShell 和新增的 macOS `.command` 共用 `bootstrap.py`：按固定版本检查实际导入，只补装缺失/版本不符的包，单独修复导入损坏的包；可用环境跳过安装，损坏环境保留后重建。
-- Windows 本机 **48 项测试通过**，覆盖依赖选择、环境备份和输入保留、并发安装锁、安装器校验失败、无须下载的路径及 macOS 回收站参数传递。核心算法和来源哈希回归仍通过。
+- Windows 本机 **51 项测试通过**，覆盖依赖选择、环境备份和输入保留、并发安装锁、安装器校验失败、无须下载的路径、macOS 回收站参数传递及 Mac 参考计算和估时路径。核心算法和来源哈希回归仍通过。
 - 在独立 `.runtime/launcher-smoke*` 目录中，实际完成 Python 3.10、3.13 空环境的三项依赖安装。随后设置 `PIP_NO_INDEX=1`，两种环境再次启动都跳过安装且成功。
 - 在测试环境中卸载 h5py 后重新运行启动器，仅恢复 h5py；numpy/scipy 的元数据修改时间保持不变。主项目环境与真实输入、结果未用于破坏性测试。
 - Python 3.13.17 x64 官方安装包已实际下载并通过 SHA-256 和 Python Software Foundation Authenticode 校验；本机执行了当前用户安装。修复 Windows PowerShell 5.1 参数引号及中文路径编码问题后，能优先复用现有项目 Python。
 - 修复旧 Python/pip 在 Windows 系统代理配置下的首次下载问题：必要时从已校验的官方 wheel 更新项目 pip，并正确区分 HTTPS 目标与 HTTP CONNECT 代理传输；不关闭证书检查。
 - 通过真正的 `Run-FNIRS.bat` 启动本地网页服务，读取界面和空闲状态，再通过正常退出接口关闭，启动器返回 0。测试不发起分析、不修改已有结果。
-- macOS `.command` 通过 Bash 语法检查。远端工作流在 Windows/macOS 与 Python 3.11/3.13 组合下执行首次准备、禁止访问包索引的重复启动、回归测试及真实启动器服务检查。远端结果以 GitHub Actions 为准；Finder 双击、Python `.pkg` 安装和系统自动化许可仍需在用户 Mac 桌面完成。
+- [GitHub Actions 验证通过](https://github.com/yytfjtyphoon/Fnir-Analysis/actions/runs/46836048788)：代码提交 `fe03090` 的 Windows/macOS × Python 3.11/3.13 四组检查全部成功。每组实际执行首次安装、设置 `PIP_NO_INDEX=1` 禁止访问包索引的重复启动、完整回归测试及真实启动器的网页服务启动/退出检查。
+- Mac 严格数值对照暴露了优化路径在该平台的浮点末位差异；保留精确断言，Mac 改用原库未缓存、单线程参考路径，估时也测量同一路径。完整 IBC/FOI 与参考调用精确一致性测试现已通过，`fhsf/` 来源文件未改动；Windows 继续使用优化路径。
+- Mac 远端验证使用 Apple Silicon runner 和测试合成记录，没有在 Intel Mac 或 Mac 上重复运行真实全量数据。`.command` 通过 Bash 语法与实际执行检查；Finder 双击、Python `.pkg` 安装和系统自动化许可仍需在用户 Mac 桌面完成。回收站调用由隔离测试覆盖，未操作真实输入或结果。
 
 ## 2026-12-02：六语言网页界面（通过）
 

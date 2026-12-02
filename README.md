@@ -40,7 +40,7 @@ chmod +x Run-FNIRS.command Run-Console.command
 
 每次启动不需要激活虚拟环境，不需要 `sudo pip`。使用 Apple Silicon 时建议使用原生 ARM64 Python；不要把 Windows 或另一台 Mac 的 `.venv` 一起复制过来。macOS 安装依赖使用预编译 wheel，不会尝试现场编译科学计算库。
 
-Mac 分析自动使用原算法库的未缓存、单线程参考计算路径，避免不同平台优化引起的浮点末位差异；结果记录 `engine: reference`。因此 Mac 可能比 Windows 的优化路径慢。Mac 的预计用时也测量同一参考路径，仍是粗略范围；实际用时会保留在运行记录中。
+Mac 分析自动使用原算法库的未缓存、单线程参考计算路径，避免不同平台优化引起的浮点末位差异；结果记录 `engine: reference`。因此 Mac 可能比 Windows 的优化路径慢。Mac 的预计用时也测量同一参考路径，仍是粗略范围；参考路径计算一组数据时，进度可能保持不变，请等待该组完成。实际用时会保留在运行记录中。
 
 ### Mac 纯命令行方式
 
@@ -329,6 +329,8 @@ NOTICE.md / licenses/         来源与已有第三方许可说明
 
 实际验证记录保存在 `VALIDATION.md`。修改参数、输入格式、安装方式或输出字段时，请同步修改本 README 和相关测试。
 
+[Windows/macOS × Python 3.11/3.13 自动检查已通过](https://github.com/yytfjtyphoon/Fnir-Analysis/actions/runs/46836048788)，包含首次安装、禁止访问包索引时复用依赖、算法回归及启动器打开/退出本地网页服务。Mac 远端使用 Apple Silicon；Intel Mac 与 Finder 桌面操作的验证范围见 [VALIDATION.md](VALIDATION.md)。
+
 界面新增文案请统一添加至 `web/locales.json` 的六种语言，并使用 `t(key, parameters)` 或 HTML 的 `data-i18n` 引用。六份字典须保持相同键名及 `{parameter}` 占位符；`tests/test_i18n.py` 检查一致性、界面引用及偏好保存。维护 JavaScript 时还可运行 `node --check web/app.js`、`node --check web/i18n.js`、`node --check web/results.js`；Node 仅用于开发检查，不是用户运行依赖。
 
 2026-12-02 已通过真实示例的完整网页流程：2 组 × 4 份文件、33 通道、每组 6 个人员配对，共 13,068 条 IBC 曲线及 500 次 FOI 抽样，状态均为 `finished`。本机实测约 31 分 14 秒，进程峰值工作集约 8.55 GiB；这是此次数据和机器的记录，不是其他电脑的性能承诺。优化保留原算法和全部输入范围，精确一致性对照见 [OPTIMIZATION.md](OPTIMIZATION.md)。
@@ -363,6 +365,11 @@ Python 3.14+ and experimental free-threaded builds are not supported by these pi
 For Terminal use on Mac: `python3.13 -B bootstrap.py` opens the GUI,
 `python3.13 -B bootstrap.py --console` opens text interaction, and
 `python3.13 -B bootstrap.py --setup-only` only prepares dependencies.
+
+Mac uses the original uncached, single-threaded reference calculation to preserve
+exact numerical agreement on that platform. It may run slower than the optimized
+Windows path. Its time estimate benchmarks the same reference path; progress may
+remain unchanged while a group is being calculated.
 
 Choose **English** from the language menu at the top right. The GUI also supports
 Simplified Chinese, Traditional Chinese, Japanese, Thai and Korean. Switching
