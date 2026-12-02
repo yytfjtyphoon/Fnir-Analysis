@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import itertools
 import json
 import math
+import os
 from pathlib import Path
 import time
 from typing import Callable
@@ -18,6 +19,7 @@ from fhsf.ibc import compute_ibc_channel_level
 from fhsf.io import load_homer, load_nirs
 from fhsf.preprocessing import preprocess_nirs
 from execution import cache_environment, execution_options
+from compact_ibc import compute_compact_ibc
 
 ROOT = Path(__file__).resolve().parent
 DEFAULTS = {
@@ -205,13 +207,19 @@ def analyze(config: dict, input_dir: Path, output_dir: Path, progress: Callable[
             pairs = list(itertools.combinations(range(1, len(homers) + 1), 2)) if cfg['connections'] == 'all' else cfg['connections']
             cells = np.array([[{'conc': h.conc, 'heart': h.heart, 't': h.t, 'SD': {'MeasList': h.sd.meas_list}}] for h in homers], dtype=object)
             progress(f"[{group['name']}] Computing {len(pairs)} connections x {len(channels)} x {len(channels)} channel pairs...")
-            execution = execution_options(cells, channels, pairs, cfg['mrs'], 1 / homers[0].fs)
-            progress(f"[{group['name']}] Cache budget: {execution['cache_memory_limit_mb']} MB; workers: {execution['parallel_workers']}; batch: {execution['pair_chunk_size']}; cache enabled: {execution['use_cache']}; shared: {execution['shared_cache']}")
-            with cache_environment(execution['shared_cache']):
-                records = compute_ibc_channel_level(cells, channels=channels, subject_pairs=pairs,
-                    mrs=cfg['mrs'], index_base=1, dt=1 / homers[0].fs,
+            if os.environ.get('FNIRS_IBC_ENGINE', 'compact') == 'reference':
+                execution = execution_options(cells, channels, pairs, cfg['mrs'], 1 / homers[0].fs)
+                with cache_environment(execution['shared_cache']):
+                    records = compute_ibc_channel_level(cells, channels=channels, subject_pairs=pairs,
+                        mrs=cfg['mrs'], index_base=1, dt=1 / homers[0].fs,
+                        freq_range=(cfg['minFreq'], cfg['maxFreq']), trim_seconds=cfg['trimSeconds'],
+                        **{k: v for k, v in execution.items() if k != 'shared_cache'})
+                execution['engine'] = 'reference'
+            else:
+                records, execution = compute_compact_ibc(cells, channels=channels, subject_pairs=pairs,
+                    mrs=cfg['mrs'], dt=1 / homers[0].fs,
                     freq_range=(cfg['minFreq'], cfg['maxFreq']), trim_seconds=cfg['trimSeconds'],
-                    **{k: v for k, v in execution.items() if k != 'shared_cache'})
+                    progress=lambda message: progress(f"[{group['name']}] {message}"))
             if not records:
                 raise ValueError(f"{group['name']}: no valid IBC records generated. Check signals, channels and frequency range.")
             expected = len(pairs) * len(channels) ** 2
