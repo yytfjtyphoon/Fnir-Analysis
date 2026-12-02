@@ -2,11 +2,11 @@
 
 # fNIRS Hyperscanning User Guide
 
-[中文](user-guide.zh-CN.md) | **English** · [Project overview](../README.en.md)
+[中文](user-guide.zh-CN.md) | **English** · [Project overview](../README.md)
+
+[Publication and citation](../README.md#citation): Zhou, X., Ng, F.F.Y. & Wong, P.C.M. (2026), *Scientific Reports*, 16, 19400. [DOI: 10.1038/s41598-026-50540-z](https://doi.org/10.1038/s41598-026-50540-z).
 
 **Developer: HUANG Zepeng** · [zepenghuang@cuhk.edu.hk](mailto:zepenghuang@cuhk.edu.hk)
-
-[Publication and citation](../README.en.md#citation): Zhou, X., Ng, F.F.Y. & Wong, P.C.M. (2026), *Scientific Reports*, 16, 19400. [DOI: 10.1038/s41598-026-50540-z](https://doi.org/10.1038/s41598-026-50540-z).
 
 ## Contents
 
@@ -448,4 +448,4 @@ On 2026-12-02, the complete web workflow was validated using real example record
 
 ---
 
-[Back to top](#top) · [中文](user-guide.zh-CN.md) · [Project overview](../README.en.md)
+[Back to top](#top) · [中文](user-guide.zh-CN.md) · [Project overview](../README.md)
