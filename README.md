@@ -40,6 +40,8 @@ chmod +x Run-FNIRS.command Run-Console.command
 
 每次启动不需要激活虚拟环境，不需要 `sudo pip`。使用 Apple Silicon 时建议使用原生 ARM64 Python；不要把 Windows 或另一台 Mac 的 `.venv` 一起复制过来。macOS 安装依赖使用预编译 wheel，不会尝试现场编译科学计算库。
 
+Mac 分析自动使用原算法库的参考计算路径，避免不同平台优化引起的浮点末位差异；结果记录 `engine: reference`。因此 Mac 可能比 Windows 的优化路径慢，首次预计用时仅供粗略参考，实际用时会保留在运行记录中。
+
 ### Mac 纯命令行方式
 
 安装 Python 后，可以直接调用同一个自动准备入口（示例使用 `python3.13`，已有其他兼容版本时替换命令名）：
