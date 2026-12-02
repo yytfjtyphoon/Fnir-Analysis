@@ -17,6 +17,7 @@ from fhsf.foi import infer_channel_layout, records_from_payload, run_foi_analysi
 from fhsf.ibc import compute_ibc_channel_level
 from fhsf.io import load_homer, load_nirs
 from fhsf.preprocessing import preprocess_nirs
+from execution import cache_environment, execution_options
 
 ROOT = Path(__file__).resolve().parent
 DEFAULTS = {
@@ -204,10 +205,13 @@ def analyze(config: dict, input_dir: Path, output_dir: Path, progress: Callable[
             pairs = list(itertools.combinations(range(1, len(homers) + 1), 2)) if cfg['connections'] == 'all' else cfg['connections']
             cells = np.array([[{'conc': h.conc, 'heart': h.heart, 't': h.t, 'SD': {'MeasList': h.sd.meas_list}}] for h in homers], dtype=object)
             progress(f"[{group['name']}] Computing {len(pairs)} connections x {len(channels)} x {len(channels)} channel pairs...")
-            records = compute_ibc_channel_level(cells, channels=channels, subject_pairs=pairs,
-                mrs=cfg['mrs'], index_base=1, dt=1 / homers[0].fs,
-                freq_range=(cfg['minFreq'], cfg['maxFreq']), trim_seconds=cfg['trimSeconds'],
-                cache_memory_limit_mb=512, pair_chunk_size=8, parallel_workers=1)
+            execution = execution_options(cells, channels, pairs, cfg['mrs'], 1 / homers[0].fs)
+            progress(f"[{group['name']}] Cache budget: {execution['cache_memory_limit_mb']} MB; workers: {execution['parallel_workers']}; batch: {execution['pair_chunk_size']}; cache enabled: {execution['use_cache']}; shared: {execution['shared_cache']}")
+            with cache_environment(execution['shared_cache']):
+                records = compute_ibc_channel_level(cells, channels=channels, subject_pairs=pairs,
+                    mrs=cfg['mrs'], index_base=1, dt=1 / homers[0].fs,
+                    freq_range=(cfg['minFreq'], cfg['maxFreq']), trim_seconds=cfg['trimSeconds'],
+                    **{k: v for k, v in execution.items() if k != 'shared_cache'})
             if not records:
                 raise ValueError(f"{group['name']}: no valid IBC records generated. Check signals, channels and frequency range.")
             expected = len(pairs) * len(channels) ** 2
@@ -216,7 +220,7 @@ def analyze(config: dict, input_dir: Path, output_dir: Path, progress: Callable[
             group_result = {'groupName': group['name'], 'files': group['files'],
                 'signals': [{'signalName': f'Input_{i}', 'fileName': Path(name).name, 'file': name}
                             for i, name in enumerate(group['files'], 1)],
-                'samplingRate': homers[0].fs, 'connections': pairs, 'channels': channels,
+                'samplingRate': homers[0].fs, 'connections': pairs, 'channels': channels, 'execution': execution,
                 'shortChannels': layout[0], 'longChannels': layout[1], 'recordCount': len(records),
                 'records': [{'subjectPair': r.subject_pair, 'condition': r.condition,
                     'channelPair': r.channel_pair, 'measure': r.measure,
