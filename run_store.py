@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import threading
 from uuid import uuid4
 
@@ -18,7 +19,18 @@ def utc_now():
 
 
 def recycle_file(path):
-    """Use the Windows Recycle Bin; never silently fall back to permanent deletion."""
+    """Use the system trash; never fall back to permanent deletion."""
+    if sys.platform == 'darwin':
+        script = ('on run argv\n'
+                  'set targetFile to POSIX file (item 1 of argv)\n'
+                  'tell application "Finder" to delete targetFile\n'
+                  'end run')
+        try:
+            subprocess.run(['/usr/bin/osascript', '-e', script, '--', str(path.resolve())],
+                           check=True, capture_output=True, timeout=60)
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise ValueError(f'无法将 {path.name} 移到回收站。请检查文件是否被占用，或此位置是否支持回收站。') from exc
+        return
     if os.name != 'nt':
         raise ValueError('此删除按钮需要 Windows 回收站；请在文件管理器中处理。')
     script = ("$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName Microsoft.VisualBasic; "

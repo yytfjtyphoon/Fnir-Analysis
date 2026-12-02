@@ -1,32 +1,94 @@
 # fNIRS Hyperscanning · 本地 GUI / CLI
 
-从本地 `.nirs` / Homer `.mat` 文件计算跨参与者通道相干性（IBC）和感兴趣频段（FOI），把结果保存为 JSON。Windows 用户双击 `Run-FNIRS.bat`，即可在本地网页 GUI 选择文件、设置 Group / Signal 并开始分析。
+从本地 `.nirs` / Homer `.mat` 文件计算跨参与者通道相干性（IBC）和感兴趣频段（FOI），把结果保存为 JSON。Windows 双击 `Run-FNIRS.bat`；macOS 使用 `Run-FNIRS.command`。启动器检查并准备依赖，然后在本地网页选择文件、设置 Group / Signal 并开始分析。
 
 分析代码来自 `fnir-backend` 的 hyperscanning 任务流程。项目可独立运行，不需要原网站、账号、数据库或 OSS 服务。数值算法放在 `fhsf/`，命令行及本地文件调度放在 `main.py`、`pipeline.py`。GUI 使用 Python 标准库启动仅监听 `127.0.0.1` 的本地服务，网页不加载外部资源。
 
-## 需要安装什么
+## 安装与启动：Windows
 
-- Windows 10/11，64 位 Intel/AMD 电脑，用于双击 BAT。
-- **64 位 Python 3.10–3.13，建议 Python 3.11。** 安装时勾选 **Add python.exe to PATH**。Python 官方下载页：https://www.python.org/downloads/windows/
-- 首次启动需要联网下载 Python 依赖；依赖安装成功后，分析可离线运行。
-- 依赖为 `numpy==2.2.6`、`scipy==1.15.3`、`h5py==3.15.1`，详见 `requirements.txt`。
+适用 Windows 10/11、64 位 Intel/AMD 电脑。
 
-BAT 会自动创建项目专用的 `.venv` 并安装上述依赖。**BAT 不负责安装 Python 本身。** 不需要 MATLAB、Node.js、LaTeX 或 Git；Git 仅用于开发及版本管理。无需管理员权限，但项目文件夹必须可写。
+1. [下载 master 分支 ZIP](https://github.com/yytfjtyphoon/Fnir-Analysis/archive/refs/heads/master.zip)，**解压整个项目**，例如放在 `C:\Fnir-Analysis`。不要在压缩包内直接运行，也不要只复制 BAT。
+2. 联网后双击 **`Run-FNIRS.bat`**，保持启动窗口开启。
+3. 脚本先查找可用 Python；没有兼容版本时，自动从 python.org 下载 **Python 3.13.17 x64**，校验 SHA-256 与 Python Software Foundation 数字签名，再安装到当前用户目录。通常不需要管理员权限，不要求手动配置 PATH。
+4. 自动检查项目 `.venv` 中的依赖，缺失或版本不符时安装，无法加载时修复；准备好后自动打开网页。首次下载需要几分钟。
 
-使用命令行的其他系统用户也可以运行 Python 主程序；BAT/PowerShell 启动器仅适用于 Windows。当前实际验证环境见下方“验证”。
+下次仍双击同一个 BAT。依赖齐全时只检查，不重复下载或安装；分析可离线运行。不安装 MATLAB、Node.js、LaTeX、Git 或编译器。Windows ARM64 暂不属于自动安装的支持范围。
 
-## 快速开始
+若单位策略禁止自动安装 Python，请管理员安装普通 **64 位 Python 3.10–3.13**，再运行 BAT。[官方兼容版本下载页](https://www.python.org/downloads/release/python-31317/)提供安装包及校验值。不要安装实验性的 free-threaded 版本来运行此项目。
 
-1. 解压或克隆本项目到本地普通文件夹，例如 `C:\fnirs-cli`。
-2. 双击 **`Run-FNIRS.bat`**。首次安装依赖可能需要几分钟，随后自动打开本地网页；如浏览器未打开，可复制启动窗口中的本地网址。
-3. 在 Group 中点击 **选择多份文件**，或逐行选择文件；每组至少两份同步记录。需要更多组时点击 **新增 Group**。
-4. 点击 **下一步**，填写任务名称，选择配对、年龄、HbO/HbR/HbT、通道和是否执行 FOI；核对文件表及预计用时后点击 **开始分析**。
-5. 运行时查看已用时间、预计剩余时间及进度。完成后点击 **查看结果图**；也可在 **运行记录** 中打开历史结果、下载完整 JSON。
-6. 分析结束后点击页面右上角 **退出程序**，再关闭浏览器及启动窗口。
+## 安装与启动：macOS
+
+适用 macOS 12 或更新版本，支持 Apple Silicon（M 系列）和 Intel。Mac 也有启动脚本；首次安装 Python 由用户通过官方安装器完成，后续 Python 包的检查、补装和网页启动自动进行。
+
+1. 下载上面的项目 ZIP，解压到可写目录，例如 `~/Documents/Fnir-Analysis`。
+2. 若已有普通 **64 位 Python 3.10–3.13**，跳过此步。否则从 [Python 3.13.17 官方页面](https://www.python.org/downloads/release/python-31317/)下载 **macOS installer / universal2**，打开 `.pkg` 按提示安装；系统可能要求管理员密码。完成后运行 `/Applications/Python 3.13/Install Certificates.command`。不使用 Apple 自带的 `/usr/bin/python3`，也不要求安装 Xcode 或 Homebrew。[官方 macOS 安装说明](https://docs.python.org/3.13/using/mac.html#installation-steps)
+3. 双击 **`Run-FNIRS.command`**，等待依赖准备和网页打开。
+
+如果下载的脚本没有执行权限，在「终端」输入以下命令；请把第一行路径换成实际项目目录。这种方式同样自动检查并安装依赖：
+
+```bash
+cd "$HOME/Documents/Fnir-Analysis"
+bash Run-FNIRS.command
+```
+
+若希望以后直接双击，可在该目录执行一次：
+
+```bash
+chmod +x Run-FNIRS.command Run-Console.command
+```
+
+每次启动不需要激活虚拟环境，不需要 `sudo pip`。使用 Apple Silicon 时建议使用原生 ARM64 Python；不要把 Windows 或另一台 Mac 的 `.venv` 一起复制过来。macOS 安装依赖使用预编译 wheel，不会尝试现场编译科学计算库。
+
+### Mac 纯命令行方式
+
+安装 Python 后，可以直接调用同一个自动准备入口（示例使用 `python3.13`，已有其他兼容版本时替换命令名）：
+
+```bash
+cd "$HOME/Documents/Fnir-Analysis"
+python3.13 -B bootstrap.py                 # 检查依赖后打开网页
+python3.13 -B bootstrap.py --setup-only    # 只准备环境，适合提前联网安装
+python3.13 -B bootstrap.py --console       # 检查依赖后进入文本交互
+```
+
+环境准备好后，也可直接执行：
+
+```bash
+.venv/bin/python3 -B main.py --list
+.venv/bin/python3 -B main.py --config config.local.json
+.venv/bin/python3 -B local_gui.py
+```
+
+`config.local.json` 须先按 `examples/config.json` 填好；命令行模式从项目 `input/` 读取文件。双击 `Run-Console.command` 也可进入同一文本交互。
+
+## 自动依赖检查的规则
+
+- 两种系统共用 `bootstrap.py`：每次检查 Python 版本、依赖版本和实际导入是否成功，再启动程序。
+- 固定依赖为 `numpy==2.2.6`、`scipy==1.15.3`、`h5py==3.15.1`。已正确安装的包跳过，只安装缺失/版本不符的包；导入损坏的包单独重装。
+- 包全部放在**本项目 `.venv`**。其他软件或系统 Python 中的包不算项目依赖，不修改它们；首次为本项目安装一次即可。
+- 缺少 pip 时自动准备，需要装包且 pip 过旧时自动更新项目的 pip；下载固定的官方 wheel 并校验 SHA-256。依赖已齐全时不为更新 pip 而联网。
+- `.venv` 损坏、版本不兼容或来自另一系统时，先保留到 `.runtime/venv-backup-*`，再重建；不会删除 `input`、`output` 或历史记录。下载失败可重新运行，只有验证通过才启动分析。
+- 首次安装或补装依赖需要联网；环境齐全后可离线。项目目录须可写，不要放在只读介质或压缩包内。临时文件和下载缓存位于 `.runtime/`。
+
+Windows 只准备环境的命令：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Run-FNIRS.ps1 -SetupOnly
+```
+
+Mac 对应命令是 `bash Run-FNIRS.command --setup-only`。移动到另一台电脑后应在新电脑上重新准备环境。
+
+## 网页如何使用（两种系统相同）
+
+1. 若浏览器未自动打开，复制启动窗口中的 `http://127.0.0.1:端口/` 地址打开。
+2. 在 Group 中点击 **选择多份文件**，或逐行选择文件；每组至少两份同步记录。需要更多组时点击 **新增 Group**。
+3. 点击 **下一步**，填写任务名称，选择配对、年龄、HbO/HbR/HbT、通道和是否执行 FOI；核对文件表及预计用时后点击 **开始分析**。
+4. 运行时查看已用时间、预计剩余时间及进度。完成后点击 **查看结果图**；也可在 **运行记录** 中打开历史结果、下载完整 JSON。
+5. 分析结束后点击页面右上角 **退出程序**，再关闭浏览器及启动窗口。
 
 分析期间保持启动窗口开启。关闭网页不会停止后台任务，重新打开同一网址可查看状态；未提交的分组草稿不跨页面刷新保存。请不要强行关闭启动窗口，否则当前分析可能中断，已有检查点可能仍显示 `running`。
 
-如需原来的命令行交互，双击 **`Run-Console.bat`**；该模式仍从 `input` 自动发现文件。输入 `q` 退出交互，Ctrl+C 中断计算。所有模式都不会修改源文件或覆盖上一次结果。
+Windows 文本交互入口为 **`Run-Console.bat`**，Mac 为 **`Run-Console.command`**；这两个入口也会先检查和准备依赖。输入 `q` 退出交互，Ctrl+C 中断计算。所有模式都不会修改源文件或覆盖上一次结果。
 
 ## 界面语言
 
@@ -60,7 +122,7 @@ BAT 会自动创建项目专用的 `.venv` 并安装上述依赖。**BAT 不负�
 
 **运行记录** 默认长期保留，重启网页或程序后仍可查看。旧版及 CLI 在 `output` 中保存的结果会自动加入列表。运行中的任务不能删除。
 
-点击某行 **删除** 后会先说明范围，再由用户确认：将该次结果 JSON、运行记录以及新版本管理的任务配置移到 **Windows 回收站**。**原始文件和 `input/.gui` 导入副本不会删除**，其他任务不受影响。需要恢复时在回收站还原到原位置，再刷新列表；需要永久清理时由用户自行清空回收站。不支持回收站的位置会提示失败，不会改为永久删除。
+点击某行 **删除** 后会先说明范围，再由用户确认：将该次结果 JSON、运行记录以及新版本管理的任务配置移到 **Windows 回收站 / macOS 废纸篓**。**原始文件和 `input/.gui` 导入副本不会删除**，其他任务不受影响。Mac 通过 Finder 完成移动，首次可能提示允许终端控制 Finder；若拒绝则报错并保留尚未移动的文件，不会改为永久删除。需要恢复时在回收站/废纸篓还原到原位置，再刷新列表；永久清理由用户自行操作。
 
 历史索引、日志和估时信息保存在 `.runtime/runs/`，请勿将这个目录当作可随意删除的缓存。备份或搬迁完整历史时应同时保留 `output/` 与 `.runtime/runs/`；要复跑旧配置还需保留 `input/`。这些本地数据都被 Git 忽略。
 
@@ -212,12 +274,15 @@ py -3.11 -m venv .venv
 ```text
 Run-FNIRS.bat / Run-FNIRS.ps1  Windows GUI 启动、虚拟环境及依赖准备
 Run-Console.bat                保留原有命令行交互入口
+Run-FNIRS.command             macOS GUI 启动及 Python 查找
+Run-Console.command           macOS 文本交互入口
+bootstrap.py                  两系统共用：检查、补装、修复依赖及启动
 local_gui.py / web/index.html 本地服务、网页结构及后台分析调度
 web/app.js                   文件选择、参数设置及分析操作
 web/i18n.js / locales.json    六语言字典、界面切换及偏好保存
 web/results.js / results.css  估时、运行记录、FOI 图表和可切换 IBC 曲线
 runtime_estimate.py            设备短测、工作规模估算和本机历史校正
-run_store.py                   持久化记录、结果读取及 Windows 回收站删除
+run_store.py                   持久化记录、结果读取及系统回收站/废纸篓操作
 main.py                       命令行交互与参数读取
 pipeline.py                   本地分组、输入验证、IBC/FOI 调用及 JSON 输出
 execution.py                  按可用内存选择原算法的缓存与并行选项
@@ -231,6 +296,7 @@ ALGORITHM_SOURCE.json         来源提交及数值模块文件哈希
 NOTICE.md / licenses/         来源与已有第三方许可说明
 .runtime/runs/                本机运行记录及日志（长期保留，不入 Git）
 .runtime/preferences.json     本机语言偏好（不入 Git）
+.github/workflows/launchers.yml Windows / macOS 启动及回归检查
 .venv/ / .runtime/            环境、估时缓存及测试临时文件（不入 Git）
 ```
 
@@ -238,15 +304,18 @@ NOTICE.md / licenses/         来源与已有第三方许可说明
 
 ## 常见问题
 
-- **找不到 Python**：安装 64 位 Python 3.11，勾选 PATH，重新打开 BAT。
+- **Windows 找不到 Python**：BAT 会自动安装兼容版本；若被单位策略拦截，请管理员安装 64 位 Python 3.10–3.13 后重试。
+- **Mac 找不到 Python**：按上面的 Mac 教程安装普通 universal2 Python，再打开 `.command`；系统自带 Python 和 3.14/3.15 不用于本项目。
+- **Mac 脚本无法双击**：在终端进入项目目录后运行 `bash Run-FNIRS.command`，或按上文赋予执行权限。
+- **Mac 下载报证书错误**：运行官方安装器附带的 `Install Certificates.command`；不要关闭 SSL 校验。单位网络需要代理时使用单位提供的配置。
 - **GUI 网页未打开**：将启动窗口显示的 `http://127.0.0.1:端口/` 复制到浏览器，端口由程序自动选择；不需公网或防火墙放行。
 - **刷新后看不到草稿**：未运行的分组只保存在当前页面，请重新选择。已提交分析的运行状态仍可查看。
-- **首次依赖下载失败**：检查网络，再运行 BAT；已下载依赖会使用缓存。
+- **首次依赖下载失败**：检查网络/代理，再运行启动器；已下载依赖会使用缓存，不会在缺少依赖时继续分析。
 - **没有输入文件**：确认扩展名、目录层级，每组至少两份记录；先运行 `--list` 查看。
 - **HDF5 / file signature 错误**：文件不是支持的 MATLAB v7.3/HDF5 格式，需先在数据制作端导出正确格式。
 - **FOI 无法匹配**：检查探头编号、短长通道及所选通道；仅需相干性时选择 IBC-only。
 - **计算耗时较长**：相干性计算按人员对和通道对展开，默认引擎会定期显示数量和百分比。信号准备期间进度可能短暂停留；全通道长记录的计算量仍较大。
-- **移动了已安装目录**：虚拟环境可能仍指向旧位置。删除项目自身的 `.venv` 后重新运行 BAT；不要删除 `input` 或 `output`。
+- **移动目录后环境损坏**：重新运行启动器；不可用的 `.venv` 会保留到 `.runtime/venv-backup-*` 并重新建立。不要删除 `input`、`output` 或 `.runtime/runs`。
 
 ## 验证及维护
 
@@ -264,10 +333,34 @@ NOTICE.md / licenses/         来源与已有第三方许可说明
 
 ## English quick start
 
-Install 64-bit Python 3.11 and enable **Add python.exe to PATH**. On Windows,
-double-click `Run-FNIRS.bat`: the first run creates `.venv` and installs the three
-pinned packages in `requirements.txt`, then opens the local web GUI. Later runs
-work offline. No Node.js or Tkinter installation is required.
+Download and extract the **master** branch ZIP as a whole folder.
+
+**Windows 10/11 x64:** double-click `Run-FNIRS.bat`. It uses an existing compatible
+Python, or downloads the official Python 3.13.17 x64 installer, verifies its
+checksum and signature, and installs it for the current user. It then prepares
+the project's `.venv` and opens the local web GUI. No manual PATH setup is needed.
+
+**macOS 12+ (Apple Silicon or Intel):** install standard 64-bit Python 3.10–3.13
+once if needed. The [official Python 3.13.17 universal2 installer](https://www.python.org/downloads/release/python-31317/)
+supports both architectures. Complete `Install Certificates.command` in
+`/Applications/Python 3.13/`, then double-click `Run-FNIRS.command`. If Finder
+cannot execute it, run the following in Terminal (replace the folder path):
+
+```bash
+cd "$HOME/Documents/Fnir-Analysis"
+bash Run-FNIRS.command
+```
+
+Both launchers check pinned versions and actual imports, skip ready packages,
+install only missing/mismatched packages, and repair broken packages. Dependencies
+are private to `.venv`; no `sudo pip`, Node.js, MATLAB, LaTeX, Homebrew or compiler
+is needed. First setup/repair needs Internet; ready environments work offline.
+Unusable environments are backed up before rebuilding, preserving input/results.
+Python 3.14+ and experimental free-threaded builds are not supported by these pins.
+
+For Terminal use on Mac: `python3.13 -B bootstrap.py` opens the GUI,
+`python3.13 -B bootstrap.py --console` opens text interaction, and
+`python3.13 -B bootstrap.py --setup-only` only prepares dependencies.
 
 Choose **English** from the language menu at the top right. The GUI also supports
 Simplified Chinese, Traditional Chinese, Japanese, Thai and Korean. Switching
@@ -289,11 +382,12 @@ The settings page estimates a time range using a short CPU benchmark and the
 selected data size; remaining time updates during computation. Results include
 FOI summaries, significant frequency bands and selectable IBC curves, rendered
 entirely offline. Run history survives restarts. Delete moves only that run's
-result, catalogue entry and managed configuration to the Windows Recycle Bin;
+result, catalogue entry and managed configuration to the Windows Recycle Bin or macOS Trash;
 source files and imported copies are retained. Keep `.runtime/runs/` with
 `output/` when backing up local history.
 
-For console interaction, use `Run-Console.bat`; this mode discovers files in
+For console interaction, use `Run-Console.bat` on Windows or `Run-Console.command`
+on macOS; this mode discovers files in
 `input/` or its immediate group subfolders. Press Enter for defaults or q to quit.
 
 For reproducible runs, edit `examples/config.json` and run
