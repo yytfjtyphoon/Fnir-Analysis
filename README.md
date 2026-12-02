@@ -114,7 +114,7 @@ macOS 对应命令为 `bash Run-FNIRS.command --setup-only`。项目迁移至其
 
 **文件选择与分组。** 图中演示 CH004 的四份记录。通过 **选择多份文件** 导入记录，使用 **↑ / ↓** 调整 Input 顺序；需要分析其他同步记录组时，点击 **新增 Group**。语言切换菜单位于页面右上角。
 
-![分析设置：任务名称、组内配对、年龄、血红蛋白类型、通道及 FOI](docs/images/settings-zh.jpg)
+![分析设置：任务名称、组内配对、Age、Chromophore、Channels 及 FOI](docs/images/settings-zh.jpg)
 
 **配对与参数。** 按研究方案填写参数，随后向下滚动，核对文件对应关系及预计用时。图示参数仅用于说明控件位置。
 
@@ -173,11 +173,22 @@ Windows 文本交互入口为 **`Run-Console.bat`**，macOS 为 **`Run-Console.c
 ### Group 与 Signal 配置
 
 - **Group**：一组同步采集的记录，例如 `CH004`、`CH005`。名称可编辑，须非空且互不重复。Group 仅用于组织和汇总记录，不代表系统会进行组间差异检验。
-- **Signal**：组内的一份输入文件，按顺序编号为 `Input_1`、`Input_2` 等。Signal 表示文件身份；HbO/HbR/HbT 则由参数页的 **Chromophore / 血红蛋白类型** 单独设置。
+- **Signal / Input**：在本程序中，每个 `Input_1`、`Input_2` 等编号对应组内一份文件，按表格行顺序分配。
+- **Chromophore**：在参数页选择 `HbO`、`HbR` 或 `HbT`。该选项与 Input 编号分别设置，每次运行使用一个选项，并应用于所有 Group。需要多个选项的结果时，应分别运行。
 - 批量选择文件后，界面显示各文件对应的 Input 编号。可通过 **↑ / ↓** 调整顺序，或逐行更换文件、添加及移除 Signal。编号根据行顺序自动更新，无需手动输入。
-- 各组相同 Input 编号应代表相同角色或位置。例如，定义 `Input_1=母亲`、`Input_2=婴儿` 时，各组均应保持该对应关系。
+- 各组的 Input 顺序应按研究方案保持一致，并在运行前核对文件对应关系。
 - 配对在**同组内部**执行。勾选 `Input_1 ↔ Input_2` 时会应用于每个组；不同组人数不同时，仅显示所有组共同存在的编号。选择“所有配对”则各组分别计算该组全部人员对。
 - 运行前的核对表显示 **Group → Signal → 文件名**；结果字段 `groups[].signals` 保留相同对应关系。参数 `groups[].files` 的数组顺序与 Signal 顺序一致。
+
+Chromophore 选项与后端参数的对应关系：
+
+| Chromophore | `mrs` |
+|---|---|
+| HbO | `1` |
+| HbR | `2` |
+| HbT | `3` |
+
+对于已预处理的 `conc` 数组，程序按 `mrs` 索引读取，不自动识别或重排 HbO/HbR/HbT。
 
 配置示例：
 
@@ -188,9 +199,9 @@ Windows 文本交互入口为 **`Run-Console.bat`**，macOS 为 **`Run-Console.c
 | CH005 | Input_1 | CH005_subj1_001.nirs |
 | CH005 | Input_2 | CH005_subj2_001.nirs |
 
-网页界面支持选择任意可访问位置的本地文件，无需预先调整目录结构。所选文件复制至 `input/.gui/唯一目录/原文件名`，各副本独立保存，避免同名覆盖。文件仅传输至本机 `127.0.0.1` 服务，不上传云端。单文件上限为 2 GB，同一 Group 内的文件名须唯一。移除 Signal 仅解除当前分组关系，已导入副本仍保存在 `input/.gui`；如需清理，应在全部分析结束后手动删除。
+网页界面支持选择任意可访问位置的本地文件，无需预先调整目录结构。所选文件复制至 `input/.gui/唯一目录/原文件名`，各副本独立保存，避免同名覆盖。文件仅传输至本机 `127.0.0.1` 服务，不上传云端。本地导入不设置单文件大小上限，服务端按 1 MiB 分块读写，不会将整个上传文件一次性读入内存。磁盘须有足够空间保存导入副本；分析阶段的内存需求取决于数据规模。同一 Group 内的文件名须唯一。移除 Signal 仅解除当前分组关系，已导入副本仍保存在 `input/.gui`；如需清理，应在全部分析结束后手动删除。
 
-如输入文件已按下节规范存放于 `input`，可点击 **导入 input 文件夹** 自动生成分组。该操作将替换当前分组草稿，不扫描隐藏目录 `.gui`。导入后可修改组名及 Input 顺序。
+如输入文件已按下节规范存放于 `input`，可点击 **导入 input 文件夹** 自动生成分组。该操作直接使用已有文件，不生成额外的导入副本，适用于大文件；同时会替换当前分组草稿，不扫描隐藏目录 `.gui`。导入后可修改组名及 Input 顺序。
 
 ### 输入目录与文件规范
 
@@ -222,7 +233,7 @@ input/
 
 - `.nirs` 必须是 **MATLAB v7.3 / HDF5** 格式，根字段包含 `d`（光强）、`t`（时间，秒）、`s`（刺激标记）和 `SD`。
 - `SD` 至少包含 `MeasList` 和 `Lambda`。当前流程要求两个波长。
-- 已预处理 `.mat` 支持 `Homer` 组或根结构，包含上述字段及 `conc`。`conc` 的 MATLAB 维度为 `时间 × 血红蛋白成分 × 通道`。
+- 已预处理 `.mat` 支持 `Homer` 组或根结构，包含上述字段及 `conc`。`conc` 的 MATLAB 维度为 `time × component × channel`，第二维按 `HbO、HbR、HbT` 排列；所选分量必须存在。该顺序须由数据提供方确认，程序不读取分量名称来验证其含义。
 - 不支持非 HDF5 格式的旧版 MAT 文件或 SNIRF 文件。修改扩展名不构成文件格式转换。
 - 同组文件应事先完成时间同步，采样率和通道布局一致。程序检查采样间隔、采样率、通道范围等；**不自动根据触发器对齐，也不自动重采样**。
 - 同组参与者的记录长度不同时，每个人员对按较短记录长度计算，并在输出中记录警告。跨组 FOI 统计要求探头布局一致，并建议采用一致的采样率及记录时长。若各组生成的频率数组长度不同，程序保留 IBC 结果并提示 FOI 无法合并。
@@ -554,11 +565,22 @@ History indexes, logs and timing information in `.runtime/runs/` are persistent 
 ### Group and Signal Configuration
 
 - **Group:** A set of synchronously acquired recordings, such as `CH004` or `CH005`. Group names are editable and must be nonempty and unique. Groups organize and aggregate recordings; they do not imply a between-group difference test.
-- **Signal:** One input file within a Group, numbered sequentially as `Input_1`, `Input_2`, and so on. Signal identifies an input file; HbO/HbR/HbT is configured separately under **Chromophore**.
+- **Signal / Input:** In this application, each identifier, such as `Input_1` or `Input_2`, maps to one file within a Group and is assigned according to table row order.
+- **Chromophore:** Select `HbO`, `HbR` or `HbT` on the settings page. This setting is separate from Input numbering. One option is used per run and applies to all Groups. Perform separate runs when results for multiple options are required.
 - After multiple files are selected, the interface displays the Input identifier for each file. Use **↑ / ↓** to reorder rows, replace individual files, or add and remove Signals. Identifiers update automatically with the row order and do not require manual entry.
-- The same Input identifier should represent the same role or position in every Group. For example, if `Input_1=mother` and `Input_2=infant`, retain that mapping across all Groups.
+- Keep Input order consistent across Groups according to the study protocol, and review the file mappings before starting analysis.
 - Pairing occurs **within each Group**. Selecting `Input_1 ↔ Input_2` applies that pair to every Group. When Group sizes differ, only identifiers present in all Groups are offered for explicit pairing. **Analyze all pairs within each Group** calculates all participant pairs separately within each Group.
 - The pre-run review table displays **Group → Signal → file name**. The result field `groups[].signals` retains the same mapping. The order of the `groups[].files` parameter array defines Signal order.
+
+Chromophore options map to the backend parameter as follows:
+
+| Chromophore | `mrs` |
+|---|---|
+| HbO | `1` |
+| HbR | `2` |
+| HbT | `3` |
+
+For a preprocessed `conc` array, the application reads by the `mrs` index; it does not infer or reorder HbO/HbR/HbT.
 
 Configuration example:
 
@@ -569,9 +591,9 @@ Configuration example:
 | CH005 | Input_1 | CH005_subj1_001.nirs |
 | CH005 | Input_2 | CH005_subj2_001.nirs |
 
-The web interface accepts local files from any accessible location, without requiring prior directory reorganization. Selected files are copied to `input/.gui/unique-directory/original-filename`; each copy is stored separately to prevent overwriting files with the same name. Transfers are limited to the local `127.0.0.1` service and do not upload data to the cloud. The maximum individual file size is 2 GB, and file names within a Group must be unique. Removing a Signal only removes its current Group association. Imported copies remain in `input/.gui` and may be deleted manually after all analyses have finished.
+The web interface accepts local files from any accessible location, without requiring prior directory reorganization. Selected files are copied to `input/.gui/unique-directory/original-filename`; each copy is stored separately to prevent overwriting files with the same name. Transfers are limited to the local `127.0.0.1` service and do not upload data to the cloud. Local imports have no application-level per-file size limit. The server reads and writes in 1 MiB chunks rather than loading the entire uploaded file into memory. Sufficient disk space is required for the imported copy; memory requirements during analysis depend on the dataset size. File names within a Group must be unique. Removing a Signal only removes its current Group association. Imported copies remain in `input/.gui` and may be deleted manually after all analyses have finished.
 
-If files are already arranged in `input` according to the next section, click **Import input folder** to generate Groups automatically. This replaces the current Group draft and excludes the hidden `.gui` directory from scanning. Group names and Input order remain editable after import.
+If files are already arranged in `input` according to the next section, click **Import input folder** to generate Groups automatically. This uses the existing files without creating additional imported copies, making it suitable for large files. It replaces the current Group draft and excludes the hidden `.gui` directory from scanning. Group names and Input order remain editable after import.
 
 ### Input Directory and File Specifications
 
@@ -603,7 +625,7 @@ Root-level files and subdirectories may coexist and are treated as separate Grou
 
 - `.nirs` files must use **MATLAB v7.3 / HDF5** format and contain root fields `d` (light intensity), `t` (time in seconds), `s` (stimulus markers) and `SD`.
 - `SD` must contain at least `MeasList` and `Lambda`. The current workflow requires two wavelengths.
-- Preprocessed `.mat` files may use a `Homer` group or the root structure and must contain the fields above plus `conc`. The MATLAB dimensions of `conc` are `time × hemoglobin component × channel`.
+- Preprocessed `.mat` files may use a `Homer` group or the root structure and must contain the fields above plus `conc`. The MATLAB dimensions of `conc` are `time × component × channel`, with the second dimension ordered as `HbO, HbR, HbT`; the selected component must exist. The data provider must confirm this order. The application does not read component labels to verify their meaning.
 - Older non-HDF5 MAT files and SNIRF files are not supported. Changing a file extension does not convert its format.
 - Files within a Group must be synchronized in advance and have matching sampling rates and channel layouts. The application checks sampling intervals, sampling rates and channel ranges. **It does not automatically align recordings using triggers or resample inputs.**
 - If paired recordings have different lengths, calculations use the shorter length for that participant pair and record a warning. Cross-group FOI statistics require consistent probe layouts; matching sampling rates and recording durations are recommended. If Groups produce frequency arrays of different lengths, the application preserves IBC results and reports that FOI results cannot be combined.
