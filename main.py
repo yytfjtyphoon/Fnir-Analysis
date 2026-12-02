@@ -142,7 +142,7 @@ def main(argv=None) -> int:
         check_environment()
     except Exception as exc:
         if not args.check_env:
-            print(f'Environment not ready: {exc}\nRun Run-FNIRS.bat, or: python -m pip install -r requirements.txt', file=sys.stderr)
+            print(f'Environment not ready: {exc}\nRun Run-FNIRS.bat (Windows), Run-FNIRS.command (macOS), or: python bootstrap.py', file=sys.stderr)
         return 2
     if args.check_env:
         return 0

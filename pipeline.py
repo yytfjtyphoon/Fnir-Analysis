@@ -6,6 +6,7 @@ import itertools
 import json
 import math
 import os
+import sys
 from pathlib import Path
 import time
 from typing import Callable
@@ -207,8 +208,12 @@ def analyze(config: dict, input_dir: Path, output_dir: Path, progress: Callable[
             pairs = list(itertools.combinations(range(1, len(homers) + 1), 2)) if cfg['connections'] == 'all' else cfg['connections']
             cells = np.array([[{'conc': h.conc, 'heart': h.heart, 't': h.t, 'SD': {'MeasList': h.sd.meas_list}}] for h in homers], dtype=object)
             progress(f"[{group['name']}] Computing {len(pairs)} connections x {len(channels)} x {len(channels)} channel pairs...")
-            if os.environ.get('FNIRS_IBC_ENGINE', 'compact') == 'reference':
+            # Preserve the original library's array layout and reduction path on
+            # macOS, where compact copies can change the last floating-point bit.
+            if sys.platform == 'darwin' or os.environ.get('FNIRS_IBC_ENGINE', 'compact') == 'reference':
                 execution = execution_options(cells, channels, pairs, cfg['mrs'], 1 / homers[0].fs)
+                if sys.platform == 'darwin':
+                    execution.update(use_cache=False, shared_cache=False, pair_chunk_size=1, parallel_workers=1)
                 with cache_environment(execution['shared_cache']):
                     records = compute_ibc_channel_level(cells, channels=channels, subject_pairs=pairs,
                         mrs=cfg['mrs'], index_base=1, dt=1 / homers[0].fs,

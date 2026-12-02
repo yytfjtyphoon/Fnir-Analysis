@@ -1,0 +1,47 @@
+name: Windows and macOS launchers
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+        python: ['3.11', '3.13']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Windows first setup
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\Run-FNIRS.ps1 -SetupOnly -NoPythonInstall
+      - name: macOS first setup
+        if: runner.os == 'macOS'
+        run: bash Run-FNIRS.command --setup-only
+      - name: Windows offline reuse and tests
+        if: runner.os == 'Windows'
+        shell: powershell
+        env:
+          PIP_NO_INDEX: '1'
+        run: |
+          .\Run-FNIRS.ps1 -SetupOnly -NoPythonInstall
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\.venv\Scripts\python.exe -B tests/launcher_smoke.py
+      - name: macOS offline reuse and tests
+        if: runner.os == 'macOS'
+        env:
+          PIP_NO_INDEX: '1'
+        run: |
+          bash Run-FNIRS.command --setup-only
+          .venv/bin/python3 -B -m unittest discover -s tests -v
+          .venv/bin/python3 -B tests/launcher_smoke.py

@@ -322,6 +322,10 @@ def make_server(app, port=0):
                 elif path == '/api/open-output':
                     if os.name == 'nt':
                         os.startfile(app.output)
+                    elif sys.platform == 'darwin':
+                        subprocess.run(['/usr/bin/open', str(app.output)], check=True, timeout=15)
+                    else:
+                        raise ValueError('Open the output folder in your file manager.')
                     self.respond(200, {'ok': True})
                 elif path == '/api/quit':
                     if app.snapshot()['state'] == 'running':

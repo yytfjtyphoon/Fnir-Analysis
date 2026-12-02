@@ -12,7 +12,7 @@ from urllib.error import HTTPError
 from local_gui import LocalApp, ROOT, make_server
 from pipeline import analyze
 from run_store import RunStore
-from runtime_estimate import estimate, workload
+from runtime_estimate import calibrate, estimate, workload
 from test_pipeline import fixture
 
 
@@ -112,6 +112,15 @@ class RunFeaturesTests(unittest.TestCase):
         status=self.app.snapshot()
         self.assertNotIn('remainingSeconds',status)
         self.assertIn('超过预估',status['etaSource'])
+
+    def test_mac_estimate_measures_reference_cost_for_every_pair(self):
+        with patch('runtime_estimate.sys.platform', 'darwin'), \
+                patch('runtime_estimate._pair', side_effect=AssertionError('Wrong benchmark engine')):
+            measured = calibrate(96, .128, (.0099, 2.01), 1024)
+        self.assertEqual(measured['engine'], 'reference-uncached')
+        self.assertEqual(measured['prepareSeconds'], 0)
+        self.assertEqual(measured['workers'], 1)
+        self.assertGreater(measured['pairSeconds'], 0)
 
     def test_http_history_preview_curve_export_and_protection(self):
         path=analyze(self.config,self.app.input,self.app.output,lambda _:None)

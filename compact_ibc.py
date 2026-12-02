@@ -9,6 +9,7 @@ from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import os
+import sys
 import time
 import warnings
 
@@ -22,7 +23,7 @@ from fhsf.wavelet import (SmoothWaveletPlan, build_smooth_wavelet_plan,
                          build_wavelet_transform_plan, prepare_wavelet_signal,
                          smooth_wavelet_with_plan)
 
-ENGINE_VERSION = 'compact-exact-v2'
+ENGINE_VERSION = 'compact-exact-v3'
 
 
 @dataclass(frozen=True)
@@ -94,9 +95,11 @@ def _smooth_exact(wave, plan):
     shortcut); reversing the scale axis restores convolve2d's summation order.
     origin=0 keeps the same centre. The zero changes no finite contribution.
     Fall back for nonfinite values, where zero*inf/NaN is not neutral.
+    macOS SciPy builds can accumulate the 1D/2D complex kernels differently
+    at the last bit; use the original smoother there to preserve exact output.
     """
     kernel = plan.scale_kernel
-    if (len(kernel) % 2 != 1 or not np.array_equal(kernel, kernel[::-1])
+    if (sys.platform == 'darwin' or len(kernel) % 2 != 1 or not np.array_equal(kernel, kernel[::-1])
             or not np.isfinite(wave).all()):
         return smooth_wavelet_with_plan(wave, plan)
     transformed = np.fft.fft(wave, plan.npad, axis=1)

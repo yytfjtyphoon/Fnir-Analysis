@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import h5py
 import numpy as np
@@ -81,6 +82,15 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(result['status'], 'failed')
         self.assertEqual(result['totalRecordCount'], 1)
         self.assertIn('FOI requires', result['error'])
+
+    def test_macos_pipeline_uses_original_library(self):
+        with patch('pipeline.sys.platform', 'darwin'), \
+                patch('pipeline.compute_compact_ibc', side_effect=AssertionError('Mac must use original path')):
+            path = analyze(self.config(), self.input, self.output, lambda _: None)
+        result = json.loads(path.read_text(encoding='utf-8'))
+        self.assertEqual(result['status'], 'finished')
+        self.assertEqual(result['groups'][0]['execution']['engine'], 'reference')
+        self.assertFalse(result['groups'][0]['execution']['use_cache'])
 
     def test_later_group_failure_preserves_completed_group_and_count(self):
         group = self.input / 'broken_group'
