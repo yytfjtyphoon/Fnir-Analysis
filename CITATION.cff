@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this project in your research, please cite the publication in preferred-citation."
+type: software
+title: "fNIRS Hyperscanning"
+authors:
+  - family-names: "HUANG"
+    given-names: "Zepeng"
+    email: "zepenghuang@cuhk.edu.hk"
+repository-code: "https://github.com/yytfjtyphoon/Fnir-Analysis"
+url: "https://github.com/yytfjtyphoon/Fnir-Analysis/tree/master"
+preferred-citation:
+  type: article
+  title: "Addressing arbitrary choices of frequency band of interest in fNIRS hyperscanning"
+  authors:
+    - family-names: "Zhou"
+      given-names: "Xin"
+    - family-names: "Ng"
+      given-names: "Florrie F. Y."
+    - family-names: "Wong"
+      given-names: "Patrick C. M."
+  journal: "Scientific Reports"
+  volume: 16
+  number: "19400"
+  year: 2026
+  doi: "10.1038/s41598-026-50540-z"
+  url: "https://doi.org/10.1038/s41598-026-50540-z"

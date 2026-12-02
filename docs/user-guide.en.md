@@ -4,6 +4,10 @@
 
 [中文](user-guide.zh-CN.md) | **English** · [Project overview](../README.en.md)
 
+**Developer: HUANG Zepeng** · [zepenghuang@cuhk.edu.hk](mailto:zepenghuang@cuhk.edu.hk)
+
+[Publication and citation](../README.en.md#citation): Zhou, X., Ng, F.F.Y. & Wong, P.C.M. (2026), *Scientific Reports*, 16, 19400. [DOI: 10.1038/s41598-026-50540-z](https://doi.org/10.1038/s41598-026-50540-z).
+
 ## Contents
 
 - [System Requirements](#requirements)

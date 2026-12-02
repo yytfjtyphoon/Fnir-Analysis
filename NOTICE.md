@@ -1,5 +1,17 @@
 # Source and attribution
 
+## Software developer
+
+HUANG Zepeng — [zepenghuang@cuhk.edu.hk](mailto:zepenghuang@cuhk.edu.hk)
+
+## Associated publication
+
+Zhou, X., Ng, F.F.Y. & Wong, P.C.M. Addressing arbitrary choices of frequency
+band of interest in fNIRS hyperscanning. *Scientific Reports* **16**, 19400
+(2026). [DOI: 10.1038/s41598-026-50540-z](https://doi.org/10.1038/s41598-026-50540-z).
+
+## Numerical code provenance and third-party notices
+
 The files listed in `ALGORITHM_SOURCE.json` were copied unchanged from the
 `python/fhsf` directory of `fnir-backend`, commit
 `39cf5c317278dad34ee6b909c2d3e4c28c993297`, on 2026-12-01.
