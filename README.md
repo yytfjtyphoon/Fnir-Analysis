@@ -10,6 +10,10 @@
 
 分析代码源自 `fnir-backend` 的 hyperscanning 任务流程，可独立运行，无需原网站账号、数据库或 OSS 服务。数值算法模块位于 `fhsf/`，命令行交互及本地文件调度由 `main.py`、`pipeline.py` 实现。网页界面通过 Python 标准库提供本地服务，仅监听 `127.0.0.1`，不加载外部网页资源。
 
+![本地分析结果：FOI 概览、显著频段及统计摘要](docs/images/results-zh.jpg)
+
+**结果界面。** 本说明书配图均截取自 Windows 本地运行的网页。结果图来自已完成的 CH004、CH005 示例记录分析：2 个 Group，每组 4 份文件，共生成 13,068 条 IBC 曲线。图中数值对应该次输入及参数，不代表其他数据的预期结果。操作截图以下方单组配置为例；示例原始记录及完整结果 JSON 不随仓库发布。
+
 ### 系统要求
 
 | 项目 | Windows | macOS |
@@ -106,6 +110,14 @@ macOS 对应命令为 `bash Run-FNIRS.command --setup-only`。项目迁移至其
 4. 运行时查看已用时间、预计剩余时间及进度。完成后点击 **查看结果图**；也可在 **运行记录** 中打开历史结果、下载完整 JSON。
 5. 分析结束后点击页面右上角 **退出程序**，再关闭浏览器及启动窗口。
 
+![文件分组：Group_1 中的四份本地记录及 Input 编号](docs/images/groups-zh.jpg)
+
+**文件选择与分组。** 图中演示 CH004 的四份记录。通过 **选择多份文件** 导入记录，使用 **↑ / ↓** 调整 Input 顺序；需要分析其他同步记录组时，点击 **新增 Group**。语言切换菜单位于页面右上角。
+
+![分析设置：任务名称、组内配对、年龄、血红蛋白类型、通道及 FOI](docs/images/settings-zh.jpg)
+
+**配对与参数。** 按研究方案填写参数，随后向下滚动，核对文件对应关系及预计用时。图示参数仅用于说明控件位置。
+
 分析期间须保持启动窗口开启。关闭网页不会停止后台任务，重新访问原地址可查看运行状态。未提交的分组草稿在页面刷新后不予保留。强行关闭启动窗口可能导致分析中断，已保存检查点的状态可能仍为 `running`。
 
 Windows 文本交互入口为 **`Run-Console.bat`**，macOS 为 **`Run-Console.command`**。两个入口均在启动前检查并安装依赖。输入 `q` 退出交互，按 Ctrl+C 中断计算。各运行模式均保留源文件，每次分析单独保存结果。
@@ -126,6 +138,10 @@ Windows 文本交互入口为 **`Run-Console.bat`**，macOS 为 **`Run-Console.c
 
 预计用时以**范围**形式显示。性能测试通常需要数秒至半分钟，低性能设备可能需要更长时间。同一设备及计算规模的校准缓存保留 15 分钟；点击 **检测设备并估算** 可重新执行测量。修改参数后自动更新估算结果，迁移至其他设备后重新校准。当前算法使用 CPU 计算，不使用 GPU。
 
+![运行前核对表及本机 CPU、内存和预计用时](docs/images/estimate-zh.jpg)
+
+**运行前核对。** 图中为单组四份文件在截图设备上的估算范围。确认 Group / Signal 对应关系及参数后，点击 **开始分析**。其他设备、输入或参数会产生不同的估算结果。
+
 分析期间，Windows 优化路径根据已完成曲线数更新预计剩余时间；macOS 参考路径在单组计算期间可能不更新进度。进入 FOI 计算后，界面显示相应统计阶段。电源模式、后台任务、内存压力及文件结构均可能影响实际耗时，估算范围仅供参考。超出估算范围时，程序继续显示运行状态，完成状态以实际计算结果为准。同一设备上后续执行相近规模的任务时，估算会参考已完成运行的实际耗时；不含设备信息的旧版结果不参与校正。
 
 #### 结果预览
@@ -136,11 +152,19 @@ Windows 文本交互入口为 **`Run-Console.bat`**，macOS 为 **`Run-Console.c
 - **IBC 曲线**：按 Group、人员配对及两侧通道选择对应分析结果。曲线直接读取结果数据，不进行重采样、重新计算或模拟替换。
 - **文件对应关系**：保留 Group → Signal → 文件名、参数与长短通道。
 
+![真实结果中的 FOI 统计表与可按 Group、人员及通道选择的 IBC 曲线](docs/images/curve-zh.jpg)
+
+**查看指定曲线。** 打开结果后向下滚动，在 IBC 曲线区域依次选择 Group、人员配对及两侧通道。图中显示真实结果中 `Group_1 / Input_1 ↔ Input_2 / Channel 1 ↔ Channel 1` 的曲线；鼠标悬停可读取频率点数值。
+
 仅执行 IBC 的任务支持曲线预览；分析失败时，可查看错误信息及已保存的部分结果。图表通过本地 SVG 渲染，不依赖外部 CDN、Node.js 或联网服务。结果 JSON 由本地服务读取，网页仅接收统计摘要及当前所选曲线；下载文件保留完整原始 JSON。
 
 #### 运行记录保留与删除
 
 **运行记录** 默认长期保留，重启网页或程序后仍可查看。旧版及 CLI 在 `output` 中保存的结果会自动加入列表。运行中的任务不能删除。
+
+![本地运行记录列表：状态、曲线数量、耗时、查看结果及删除入口](docs/images/history-zh.jpg)
+
+**历史结果。** 每行对应一次分析，可通过 **查看结果** 重新打开图表，或通过 **删除** 查看并确认清理范围。截图中的任务名称由用户或导入流程生成，不随界面语言变更。
 
 点击运行记录对应的 **删除** 按钮后，界面显示删除范围并请求确认。确认后，该次结果 JSON、运行记录及新版本管理的任务配置移至 **Windows 回收站 / macOS 废纸篓**。**原始文件和 `input/.gui` 导入副本予以保留**，其他任务不受影响。macOS 通过 Finder 执行移动，首次操作可能需要授予终端控制 Finder 的权限。权限被拒绝时，程序显示错误并保留尚未移动的文件，不执行永久删除。如需恢复，应将文件还原至原位置后刷新列表；永久清理由用户通过操作系统完成。
 
@@ -367,6 +391,10 @@ This application reads local `.nirs` or Homer `.mat` files, computes inter-parti
 
 The analysis code is derived from the hyperscanning workflow in `fnir-backend`. The application operates independently and does not require an account on the original website, a database or an OSS service. Numerical algorithms are located in `fhsf/`; command-line interaction and local file orchestration are implemented in `main.py` and `pipeline.py`. The web interface uses a Python standard-library server that listens only on `127.0.0.1` and does not load external web resources.
 
+![Local analysis results showing the FOI overview, significant bands and summary statistics](docs/images/results-en.jpg)
+
+**Result interface.** All screenshots in this manual were captured from the application running locally on Windows. Result charts display a completed analysis of real CH004 and CH005 example recordings: two Groups of four files, producing 13,068 IBC curves. Values apply to that input and parameter configuration and are not expected outcomes for other datasets. Workflow screenshots below illustrate a single-Group configuration. The example recordings and complete result JSON are not distributed with the repository.
+
 ### System Requirements
 
 | Item | Windows | macOS |
@@ -463,6 +491,14 @@ The following procedure applies to both Windows and macOS. English button labels
 4. Monitor elapsed time, estimated remaining time and progress. On completion, click **View result charts**. Previous results and complete JSON downloads are also available through **Run history**.
 5. After analysis has finished, click **Quit app** at the top right, then close the browser and launcher windows.
 
+![File grouping with four local recordings and their Input identifiers in Group_1](docs/images/groups-en.jpg)
+
+**File selection and grouping.** The example contains four CH004 recordings. Use **Select files** to import recordings and **↑ / ↓** to arrange Input order. Click **Add Group** for another set of synchronized recordings. The language menu is at the top right.
+
+![Analysis settings for the run name, participant pairs, age, chromophore, channels and FOI](docs/images/settings-en.jpg)
+
+**Pairs and settings.** Enter parameters according to the study protocol, then scroll down to review file mappings and the estimated duration. The displayed settings illustrate the controls only.
+
 Keep the launcher window open throughout analysis. Closing the browser does not stop the background task; revisit the original address to view its status. Unsubmitted Group drafts are not retained after a page refresh. Forcibly closing the launcher may interrupt analysis and leave saved checkpoints marked `running`.
 
 The console launchers are **`Run-Console.bat`** on Windows and **`Run-Console.command`** on macOS. Both check and install dependencies before starting. Enter `q` to exit interaction, or press Ctrl+C to interrupt calculation. All modes preserve source files and save a separate result for each run.
@@ -483,6 +519,10 @@ On the settings page, the application reads the CPU model, logical core count an
 
 Estimated duration is displayed as a **range**. The benchmark usually takes several seconds to half a minute; slower devices may require more time. Calibration results for the same device and workload are cached for 15 minutes. Click **Benchmark and estimate** to repeat the measurement. Estimates update after parameter changes, and calibration is repeated after migration to another device. The algorithm currently uses the CPU, not the GPU.
 
+![Pre-run file review, CPU and memory information, and estimated processing time](docs/images/estimate-en.jpg)
+
+**Pre-run review.** This estimate applies to one Group of four files on the capture device. Confirm the Group / Signal mappings and parameters before clicking **Start analysis**. Other devices, inputs or settings will produce different estimates.
+
 During analysis, the optimized Windows path updates remaining-time estimates using the number of completed curves. The macOS reference path may not update progress within a group calculation. A separate statistical stage is displayed when FOI processing begins. Power mode, background activity, memory pressure and file structure can affect actual duration; estimates are provided for reference only. If the estimated range is exceeded, the application continues to display the running state. Completion is determined by the actual calculation result. Subsequent runs of similar size on the same device also use previous elapsed times for correction; older results without device information do not contribute to this correction.
 
 #### Result Preview
@@ -493,11 +533,19 @@ During analysis, the optimized Windows path updates remaining-time estimates usi
 - **IBC curves:** Results selected by Group, participant pair and the channels on both sides. Curves are read directly from the result data, without resampling, recalculation or synthetic substitution.
 - **File mapping:** Group → Signal → file name, together with parameters and short-/long-channel assignments.
 
+![FOI statistics and an actual IBC curve selected by Group, participant pair and channels](docs/images/curve-en.jpg)
+
+**Inspecting a curve.** Scroll down in the result preview and select the Group, participant pair and channels for both Signals. The screenshot shows the actual curve for `Group_1 / Input_1 ↔ Input_2 / Channel 1 ↔ Channel 1`. Hover over the curve to inspect values at individual frequency points.
+
 IBC-only runs support curve preview. Failed runs retain error information and any saved partial results for inspection. Charts are rendered locally using SVG, without an external CDN, Node.js or online service. The local server reads the result JSON and sends only statistical summaries and the selected curve to the browser. Downloads contain the complete original JSON.
 
 #### Run History Retention and Deletion
 
 **Run history** is retained indefinitely by default and remains available after restarting the page or application. Results saved in `output` by earlier versions or the CLI are added to the list automatically. Running tasks cannot be deleted.
+
+![Local run history with status, curve counts, elapsed time, result viewing and deletion controls](docs/images/history-en.jpg)
+
+**Previous results.** Each row represents one analysis. Click **View result** to reopen its charts, or **Delete** to review and confirm the deletion scope. Task names are supplied by the user or import process and do not change with the interface language.
 
 Click **Delete** for a run to review the deletion scope and confirm the operation. On confirmation, that run's result JSON, run record and task configuration managed by current versions are moved to the **Windows Recycle Bin / macOS Trash**. **Original files and imported copies in `input/.gui` are retained**; other tasks are unaffected. macOS uses Finder to move files and may initially require permission for Terminal to control Finder. If permission is denied, an error is displayed and files not yet moved are retained; the application does not perform permanent deletion. To restore a run, restore the files to their original locations and refresh the list. Permanent deletion is performed by the user through the operating system.
 
