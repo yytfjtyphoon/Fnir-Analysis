@@ -114,7 +114,7 @@ macOS 对应命令为 `bash Run-FNIRS.command --setup-only`。项目迁移至其
 
 **文件选择与分组。** 图中演示 CH004 的四份记录。通过 **选择多份文件** 导入记录，使用 **↑ / ↓** 调整 Input 顺序；需要分析其他同步记录组时，点击 **新增 Group**。语言切换菜单位于页面右上角。
 
-![分析设置：任务名称、组内配对、年龄、血红蛋白类型、通道及 FOI](docs/images/settings-zh.jpg)
+![分析设置：任务名称、组内配对、Age、Chromophore、Channels 及 FOI](docs/images/settings-zh.jpg)
 
 **配对与参数。** 按研究方案填写参数，随后向下滚动，核对文件对应关系及预计用时。图示参数仅用于说明控件位置。
 
@@ -173,22 +173,22 @@ Windows 文本交互入口为 **`Run-Console.bat`**，macOS 为 **`Run-Console.c
 ### Group 与 Signal 配置
 
 - **Group**：一组同步采集的记录，例如 `CH004`、`CH005`。名称可编辑，须非空且互不重复。Group 仅用于组织和汇总记录，不代表系统会进行组间差异检验。
-- **Signal / Input**：组内输入记录的编号，例如 `Input_1`、`Input_2`；每个编号对应一份文件，通常是一位参与者的一次记录。文件可包含多个测量通道及血红蛋白分量，Input 编号不表示通道编号或 HbO/HbR/HbT。
-- **分析分量**：参数页的 **血红蛋白类型 / Chromophore** 用于选择参与相干性计算的血红蛋白浓度变化序列。每次运行选择一个分量，统一应用于所有 Group、参与者及所选通道；例如选择 HbO 时，计算双方的 HbO 序列之间的相干性。分别分析 HbO、HbR 和 HbT 时，须分别运行三次。
+- **Signal / Input**：在本程序中，每个 `Input_1`、`Input_2` 等编号对应组内一份文件，按表格行顺序分配。
+- **Chromophore**：在参数页选择 `HbO`、`HbR` 或 `HbT`。该选项与 Input 编号分别设置，每次运行使用一个选项，并应用于所有 Group。需要多个选项的结果时，应分别运行。
 - 批量选择文件后，界面显示各文件对应的 Input 编号。可通过 **↑ / ↓** 调整顺序，或逐行更换文件、添加及移除 Signal。编号根据行顺序自动更新，无需手动输入。
-- 各组相同 Input 编号应代表相同角色或位置。例如，定义 `Input_1=母亲`、`Input_2=婴儿` 时，各组均应保持该对应关系。
+- 各组的 Input 顺序应按研究方案保持一致，并在运行前核对文件对应关系。
 - 配对在**同组内部**执行。勾选 `Input_1 ↔ Input_2` 时会应用于每个组；不同组人数不同时，仅显示所有组共同存在的编号。选择“所有配对”则各组分别计算该组全部人员对。
 - 运行前的核对表显示 **Group → Signal → 文件名**；结果字段 `groups[].signals` 保留相同对应关系。参数 `groups[].files` 的数组顺序与 Signal 顺序一致。
 
-分析分量与后端参数的对应关系：
+Chromophore 选项与后端参数的对应关系：
 
-| 界面选项 | `mrs` | 分析序列 |
-|---|---|---|
-| HbO | `1` | 氧合血红蛋白浓度变化 Δ[HbO] |
-| HbR | `2` | 脱氧血红蛋白浓度变化 Δ[HbR] |
-| HbT | `3` | 总血红蛋白浓度变化 Δ[HbT] = Δ[HbO] + Δ[HbR] |
+| Chromophore | `mrs` |
+|---|---|
+| HbO | `1` |
+| HbR | `2` |
+| HbT | `3` |
 
-原始光强输入经预处理后生成上述三个分量。对于已预处理的 `conc` 数组，程序按既有分量顺序读取，不根据数据自动识别或重排 HbO/HbR/HbT。
+对于已预处理的 `conc` 数组，程序按 `mrs` 索引读取，不自动识别或重排 HbO/HbR/HbT。
 
 配置示例：
 
@@ -233,7 +233,7 @@ input/
 
 - `.nirs` 必须是 **MATLAB v7.3 / HDF5** 格式，根字段包含 `d`（光强）、`t`（时间，秒）、`s`（刺激标记）和 `SD`。
 - `SD` 至少包含 `MeasList` 和 `Lambda`。当前流程要求两个波长。
-- 已预处理 `.mat` 支持 `Homer` 组或根结构，包含上述字段及 `conc`。`conc` 的 MATLAB 维度为 `时间 × 血红蛋白成分 × 通道`，第二维按 `HbO、HbR、HbT` 排列；所选分量必须存在。该顺序须由数据提供方确认，程序不读取分量名称来验证其含义。
+- 已预处理 `.mat` 支持 `Homer` 组或根结构，包含上述字段及 `conc`。`conc` 的 MATLAB 维度为 `time × component × channel`，第二维按 `HbO、HbR、HbT` 排列；所选分量必须存在。该顺序须由数据提供方确认，程序不读取分量名称来验证其含义。
 - 不支持非 HDF5 格式的旧版 MAT 文件或 SNIRF 文件。修改扩展名不构成文件格式转换。
 - 同组文件应事先完成时间同步，采样率和通道布局一致。程序检查采样间隔、采样率、通道范围等；**不自动根据触发器对齐，也不自动重采样**。
 - 同组参与者的记录长度不同时，每个人员对按较短记录长度计算，并在输出中记录警告。跨组 FOI 统计要求探头布局一致，并建议采用一致的采样率及记录时长。若各组生成的频率数组长度不同，程序保留 IBC 结果并提示 FOI 无法合并。
@@ -565,22 +565,22 @@ History indexes, logs and timing information in `.runtime/runs/` are persistent 
 ### Group and Signal Configuration
 
 - **Group:** A set of synchronously acquired recordings, such as `CH004` or `CH005`. Group names are editable and must be nonempty and unique. Groups organize and aggregate recordings; they do not imply a between-group difference test.
-- **Signal / Input:** An input-recording identifier within a Group, such as `Input_1` or `Input_2`. Each identifier maps to one file, typically one recording from one participant. A file may contain multiple measurement channels and hemoglobin components; its Input identifier does not identify a channel or HbO/HbR/HbT.
-- **Analysis component:** The **Chromophore** setting selects the hemoglobin concentration-change time series used for coherence analysis. One component is selected per run and applied to all Groups, participants and selected channels. Selecting HbO, for example, computes coherence between the two participants' HbO time series. To analyze HbO, HbR and HbT separately, perform three runs.
+- **Signal / Input:** In this application, each identifier, such as `Input_1` or `Input_2`, maps to one file within a Group and is assigned according to table row order.
+- **Chromophore:** Select `HbO`, `HbR` or `HbT` on the settings page. This setting is separate from Input numbering. One option is used per run and applies to all Groups. Perform separate runs when results for multiple options are required.
 - After multiple files are selected, the interface displays the Input identifier for each file. Use **↑ / ↓** to reorder rows, replace individual files, or add and remove Signals. Identifiers update automatically with the row order and do not require manual entry.
-- The same Input identifier should represent the same role or position in every Group. For example, if `Input_1=mother` and `Input_2=infant`, retain that mapping across all Groups.
+- Keep Input order consistent across Groups according to the study protocol, and review the file mappings before starting analysis.
 - Pairing occurs **within each Group**. Selecting `Input_1 ↔ Input_2` applies that pair to every Group. When Group sizes differ, only identifiers present in all Groups are offered for explicit pairing. **Analyze all pairs within each Group** calculates all participant pairs separately within each Group.
 - The pre-run review table displays **Group → Signal → file name**. The result field `groups[].signals` retains the same mapping. The order of the `groups[].files` parameter array defines Signal order.
 
-Analysis components map to the backend parameter as follows:
+Chromophore options map to the backend parameter as follows:
 
-| Interface option | `mrs` | Analyzed time series |
-|---|---|---|
-| HbO | `1` | Change in oxyhemoglobin concentration, Δ[HbO] |
-| HbR | `2` | Change in deoxyhemoglobin concentration, Δ[HbR] |
-| HbT | `3` | Change in total hemoglobin concentration, Δ[HbT] = Δ[HbO] + Δ[HbR] |
+| Chromophore | `mrs` |
+|---|---|
+| HbO | `1` |
+| HbR | `2` |
+| HbT | `3` |
 
-Preprocessing raw light-intensity inputs produces these three components. For a preprocessed `conc` array, the application reads the existing component order; it does not infer or reorder HbO/HbR/HbT from the data.
+For a preprocessed `conc` array, the application reads by the `mrs` index; it does not infer or reorder HbO/HbR/HbT.
 
 Configuration example:
 
@@ -625,7 +625,7 @@ Root-level files and subdirectories may coexist and are treated as separate Grou
 
 - `.nirs` files must use **MATLAB v7.3 / HDF5** format and contain root fields `d` (light intensity), `t` (time in seconds), `s` (stimulus markers) and `SD`.
 - `SD` must contain at least `MeasList` and `Lambda`. The current workflow requires two wavelengths.
-- Preprocessed `.mat` files may use a `Homer` group or the root structure and must contain the fields above plus `conc`. The MATLAB dimensions of `conc` are `time × hemoglobin component × channel`, with the second dimension ordered as `HbO, HbR, HbT`; the selected component must exist. The data provider must confirm this order. The application does not read component labels to verify their meaning.
+- Preprocessed `.mat` files may use a `Homer` group or the root structure and must contain the fields above plus `conc`. The MATLAB dimensions of `conc` are `time × component × channel`, with the second dimension ordered as `HbO, HbR, HbT`; the selected component must exist. The data provider must confirm this order. The application does not read component labels to verify their meaning.
 - Older non-HDF5 MAT files and SNIRF files are not supported. Changing a file extension does not convert its format.
 - Files within a Group must be synchronized in advance and have matching sampling rates and channel layouts. The application checks sampling intervals, sampling rates and channel ranges. **It does not automatically align recordings using triggers or resample inputs.**
 - If paired recordings have different lengths, calculations use the shorter length for that participant pair and record a warning. Cross-group FOI statistics require consistent probe layouts; matching sampling rates and recording durations are recommended. If Groups produce frequency arrays of different lengths, the application preserves IBC results and reports that FOI results cannot be combined.
