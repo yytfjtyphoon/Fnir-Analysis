@@ -199,9 +199,9 @@ Chromophore 选项与后端参数的对应关系：
 | CH005 | Input_1 | CH005_subj1_001.nirs |
 | CH005 | Input_2 | CH005_subj2_001.nirs |
 
-网页界面支持选择任意可访问位置的本地文件，无需预先调整目录结构。所选文件复制至 `input/.gui/唯一目录/原文件名`，各副本独立保存，避免同名覆盖。文件仅传输至本机 `127.0.0.1` 服务，不上传云端。单文件上限为 2 GB，同一 Group 内的文件名须唯一。移除 Signal 仅解除当前分组关系，已导入副本仍保存在 `input/.gui`；如需清理，应在全部分析结束后手动删除。
+网页界面支持选择任意可访问位置的本地文件，无需预先调整目录结构。所选文件复制至 `input/.gui/唯一目录/原文件名`，各副本独立保存，避免同名覆盖。文件仅传输至本机 `127.0.0.1` 服务，不上传云端。本地导入不设置单文件大小上限，服务端按 1 MiB 分块读写，不会将整个上传文件一次性读入内存。磁盘须有足够空间保存导入副本；分析阶段的内存需求取决于数据规模。同一 Group 内的文件名须唯一。移除 Signal 仅解除当前分组关系，已导入副本仍保存在 `input/.gui`；如需清理，应在全部分析结束后手动删除。
 
-如输入文件已按下节规范存放于 `input`，可点击 **导入 input 文件夹** 自动生成分组。该操作将替换当前分组草稿，不扫描隐藏目录 `.gui`。导入后可修改组名及 Input 顺序。
+如输入文件已按下节规范存放于 `input`，可点击 **导入 input 文件夹** 自动生成分组。该操作直接使用已有文件，不生成额外的导入副本，适用于大文件；同时会替换当前分组草稿，不扫描隐藏目录 `.gui`。导入后可修改组名及 Input 顺序。
 
 ### 输入目录与文件规范
 
@@ -591,9 +591,9 @@ Configuration example:
 | CH005 | Input_1 | CH005_subj1_001.nirs |
 | CH005 | Input_2 | CH005_subj2_001.nirs |
 
-The web interface accepts local files from any accessible location, without requiring prior directory reorganization. Selected files are copied to `input/.gui/unique-directory/original-filename`; each copy is stored separately to prevent overwriting files with the same name. Transfers are limited to the local `127.0.0.1` service and do not upload data to the cloud. The maximum individual file size is 2 GB, and file names within a Group must be unique. Removing a Signal only removes its current Group association. Imported copies remain in `input/.gui` and may be deleted manually after all analyses have finished.
+The web interface accepts local files from any accessible location, without requiring prior directory reorganization. Selected files are copied to `input/.gui/unique-directory/original-filename`; each copy is stored separately to prevent overwriting files with the same name. Transfers are limited to the local `127.0.0.1` service and do not upload data to the cloud. Local imports have no application-level per-file size limit. The server reads and writes in 1 MiB chunks rather than loading the entire uploaded file into memory. Sufficient disk space is required for the imported copy; memory requirements during analysis depend on the dataset size. File names within a Group must be unique. Removing a Signal only removes its current Group association. Imported copies remain in `input/.gui` and may be deleted manually after all analyses have finished.
 
-If files are already arranged in `input` according to the next section, click **Import input folder** to generate Groups automatically. This replaces the current Group draft and excludes the hidden `.gui` directory from scanning. Group names and Input order remain editable after import.
+If files are already arranged in `input` according to the next section, click **Import input folder** to generate Groups automatically. This uses the existing files without creating additional imported copies, making it suitable for large files. It replaces the current Group draft and excludes the hidden `.gui` directory from scanning. Group names and Input order remain editable after import.
 
 ### Input Directory and File Specifications
 

@@ -20,7 +20,6 @@ for _key in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'NUME
     os.environ.setdefault(_key, '1')
 
 ROOT = Path(__file__).resolve().parent
-MAX_FILE_SIZE = 2 * 1024**3
 LANGUAGES = {'zh-CN', 'zh-TW', 'en', 'ja', 'th', 'ko'}
 ASSETS = {'/assets/' + name for name in ('app.js', 'results.js', 'results.css', 'i18n.js', 'locales.js')}
 
@@ -112,8 +111,8 @@ class LocalApp:
                     *(f'COM{i}' for i in range(1, 10)), *(f'LPT{i}' for i in range(1, 10))}
                 or Path(name).suffix.lower() not in {'.nirs', '.mat'}):
             raise ValueError('请选择 .nirs / .mat 文件，文件名不能包含路径或 Windows 非法字符。')
-        if not 0 < length <= MAX_FILE_SIZE:
-            raise ValueError('单个文件必须大于 0 且不超过 2 GB。')
+        if length <= 0:
+            raise ValueError('文件不能为空。')
         folder = self.input / '.gui' / uuid4().hex
         folder.mkdir(parents=True)
         destination = folder / name

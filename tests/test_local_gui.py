@@ -35,9 +35,87 @@ class LocalGuiTests(unittest.TestCase):
                 self.app.import_file(name, io.BytesIO(b'x'), 1)
 
     def test_interrupted_import_removes_partial_file(self):
-        with self.assertRaisesRegex(ValueError, '中断'):
-            self.app.import_file('partial.mat', io.BytesIO(b'x'), 20)
-        self.assertFalse(list(self.app.input.rglob('*.mat')))
+        for length in (20, 24 * 1024**3):
+            with self.subTest(length=length):
+                with self.assertRaisesRegex(ValueError, '中断'):
+                    self.app.import_file('partial.mat', io.BytesIO(b'x'), length)
+                self.assertFalse(list(self.app.input.rglob('*.mat')))
+
+    def test_import_rejects_empty_or_negative_lengths(self):
+        for length in (0, -1):
+            with self.subTest(length=length):
+                with self.assertRaises(ValueError):
+                    self.app.import_file('empty.nirs', io.BytesIO(), length)
+        self.assertFalse((self.app.input / '.gui').exists())
+
+    def test_import_preserves_bytes_across_chunk_boundaries(self):
+        payload = bytes(range(256)) * 8192 + b'final partial chunk'
+        imported = self.app.import_file('record.mat', io.BytesIO(payload), len(payload))
+        self.assertEqual(imported['size'], len(payload))
+        self.assertEqual((self.app.input / imported['path']).read_bytes(), payload)
+
+    def test_large_import_uses_bounded_reads_and_preserves_64_bit_size(self):
+        # Exercise a complete 24 GiB stream without allocating that much RAM or disk.
+        length = 24 * 1024**3 + 17
+        chunk = b'x' * 1024**2
+
+        class VirtualStream:
+            remaining = length
+            largest_read = 0
+
+            def read(stream, size):
+                self.assertGreater(size, 0)
+                self.assertLessEqual(size, len(chunk))
+                stream.largest_read = max(stream.largest_read, size)
+                count = min(size, stream.remaining)
+                stream.remaining -= count
+                return chunk if count == len(chunk) else chunk[:count]
+
+        class CountingSink:
+            total = 0
+            last_write = 0
+
+            def __enter__(sink):
+                return sink
+
+            def __exit__(sink, *args):
+                return False
+
+            def write(sink, data):
+                sink.total += len(data)
+                sink.last_write = len(data)
+                return len(data)
+
+        stream, sink = VirtualStream(), CountingSink()
+        with patch.object(Path, 'open', return_value=sink):
+            imported = self.app.import_file('large.nirs', stream, length)
+        self.assertEqual(imported['size'], length)
+        self.assertEqual(sink.total, length)
+        self.assertEqual(sink.last_write, 17)
+        self.assertEqual(stream.remaining, 0)
+        self.assertEqual(stream.largest_read, 1024**2)
+
+    def test_http_import_accepts_64_bit_content_length(self):
+        server = make_server(self.app)
+        worker = threading.Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        length = 24 * 1024**3 + 17
+        imported = {'path': '.gui/test/large.nirs', 'name': 'large.nirs', 'size': length}
+        try:
+            # Isolate HTTP header parsing; the complete virtual stream is tested above.
+            with patch.object(self.app, 'import_file', return_value=imported) as importer:
+                request = Request(f'http://127.0.0.1:{server.server_port}/api/import', data=b'',
+                                  headers={'X-Local-Token': self.app.token,
+                                           'X-Filename': 'large.nirs',
+                                           'Content-Length': str(length)})
+                with urlopen(request, timeout=5) as response:
+                    self.assertEqual(json.load(response), imported)
+                self.assertEqual(importer.call_args.args[0], 'large.nirs')
+                self.assertEqual(importer.call_args.args[2], length)
+        finally:
+            server.shutdown()
+            worker.join(timeout=5)
+            server.server_close()
 
     def test_gui_file_order_is_the_signal_order_in_json(self):
         fixture(self.app.input / 'Z.nirs')
