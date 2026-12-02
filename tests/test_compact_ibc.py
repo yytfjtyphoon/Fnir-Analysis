@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 import numpy as np
 
 from compact_ibc import CompactSignal, SignalCache, compute_compact_ibc, _smooth_exact
@@ -45,6 +46,14 @@ class CompactIBCTests(unittest.TestCase):
         self.assertLessEqual(cache.size,400)
         self.assertEqual(first.wave.sum(),10)
         self.assertEqual(second.power.sum(),10)
+
+    def test_macos_uses_original_smoother_without_approximate_tolerance(self):
+        wave = np.random.default_rng(31).normal(size=(17, 129)).astype(complex)
+        plan = build_smooth_wavelet_plan(.1, 1/12, .2*2**(np.arange(17)/12), 129)
+        expected = smooth_wavelet_with_plan(wave, plan)
+        with patch('compact_ibc.sys.platform', 'darwin'), patch('compact_ibc.convolve1d') as fast:
+            np.testing.assert_array_equal(_smooth_exact(wave, plan), expected)
+            fast.assert_not_called()
 
     def test_scale_convolution_accumulation_order_and_nonfinite_fallback(self):
         rng = np.random.default_rng(2026)
