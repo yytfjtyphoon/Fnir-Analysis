@@ -21,6 +21,8 @@ for _key in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'NUME
 
 ROOT = Path(__file__).resolve().parent
 MAX_FILE_SIZE = 2 * 1024**3
+LANGUAGES = {'zh-CN', 'zh-TW', 'en', 'ja', 'th', 'ko'}
+ASSETS = {'/assets/' + name for name in ('app.js', 'results.js', 'results.css', 'i18n.js', 'locales.js')}
 
 
 class LocalApp:
@@ -37,6 +39,20 @@ class LocalApp:
         from run_store import RunStore
         self.store = RunStore(self.root)
         self.estimation = {'state': 'idle'}
+        try:
+            preferences = json.loads((self.root/'.runtime'/'preferences.json').read_text(encoding='utf-8'))
+            language = preferences.get('language', 'zh-CN')
+        except (OSError, ValueError, AttributeError):
+            language = 'zh-CN'
+        self.language = language if isinstance(language, str) and language in LANGUAGES else 'zh-CN'
+
+    def set_language(self, language):
+        from pipeline import write_json
+        if not isinstance(language, str) or language not in LANGUAGES:
+            raise ValueError('Unsupported language.')
+        with self.lock:
+            write_json(self.root/'.runtime'/'preferences.json', {'language': language})
+            self.language = language
 
     def snapshot(self):
         with self.lock:
@@ -226,13 +242,17 @@ def make_server(app, port=0):
         def do_GET(self):
             try:
                 path = urlsplit(self.path).path
-                self.authorize(token=path not in ('/', '/assets/results.js', '/assets/results.css'))
+                self.authorize(token=path != '/' and path not in ASSETS)
                 if path == '/':
                     page = (ROOT / 'web' / 'index.html').read_text(encoding='utf-8')
+                    page = page.replace('lang="zh-CN"', f'lang="{app.language}"', 1)
                     self.respond(200, page.replace('__LOCAL_TOKEN__', app.token).encode('utf-8'), 'text/html; charset=utf-8')
-                elif path in ('/assets/results.js', '/assets/results.css'):
+                elif path in ASSETS:
                     kind = 'text/javascript' if path.endswith('.js') else 'text/css'
-                    self.respond(200, (ROOT/'web'/Path(path).name).read_bytes(), kind+'; charset=utf-8')
+                    data = b'window.FNIRS_LOCALES = ' + (ROOT/'web'/'locales.json').read_bytes() + b';' if path.endswith('/locales.js') else (ROOT/'web'/Path(path).name).read_bytes()
+                    self.respond(200, data, kind+'; charset=utf-8')
+                elif path == '/api/preferences':
+                    self.respond(200, {'language': app.language})
                 elif path == '/api/status':
                     self.respond(200, app.snapshot())
                 elif path == '/api/input':
@@ -276,13 +296,16 @@ def make_server(app, port=0):
                 if path == '/api/import':
                     self.connection.settimeout(120)
                     self.respond(200, app.import_file(unquote(self.headers.get('X-Filename', '')), self.rfile, length))
-                elif path in ('/api/run', '/api/estimate', '/api/delete'):
+                elif path in ('/api/run', '/api/estimate', '/api/delete', '/api/preferences'):
                     if not 0 < length < 1024**2:
                         raise ValueError('Invalid configuration size.')
                     body = json.loads(self.rfile.read(length))
                     if not isinstance(body, dict):
                         raise ValueError('请求内容必须是 JSON 对象。')
-                    if path == '/api/run':
+                    if path == '/api/preferences':
+                        app.set_language(body.get('language'))
+                        self.respond(200, {'language': app.language})
+                    elif path == '/api/run':
                         app.start(body.get('config', body), body.get('name'))
                         self.respond(200, {'state': 'running'})
                     elif path == '/api/estimate':

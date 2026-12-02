@@ -28,6 +28,14 @@ BAT 会自动创建项目专用的 `.venv` 并安装上述依赖。**BAT 不负�
 
 如需原来的命令行交互，双击 **`Run-Console.bat`**；该模式仍从 `input` 自动发现文件。输入 `q` 退出交互，Ctrl+C 中断计算。所有模式都不会修改源文件或覆盖上一次结果。
 
+## 界面语言
+
+页面右上角的语言菜单支持 **简体中文、繁體中文、English、日本語、ไทย、한국어**。选择后立即更新表单、校验提示、设备估时、运行状态、历史记录、结果图表及删除确认，无需刷新网页，也不会重新上传文件或重新运行分析。
+
+切换时保留已选文件、Group / Signal 顺序、任务名称、分析参数、勾选的人员配对及结果图的通道选择。语言偏好保存在项目 `.runtime/preferences.json`，刷新网页、重启程序或启动端口改变后仍会使用上次选择；首次使用默认简体中文。
+
+文件名、用户填写的名称、Group / Signal 编号和结果 JSON 字段保持原样。底层库及系统的技术日志保留原文，方便排查；常见用户错误会翻译，无法识别的诊断显示在当前语言的错误说明后。此语言设置用于网页 GUI，不改变命令行交互语言。所有翻译随项目离线提供，不增加安装依赖。
+
 ## 预计用时、结果图及运行记录
 
 ### 预计用时
@@ -204,7 +212,9 @@ py -3.11 -m venv .venv
 ```text
 Run-FNIRS.bat / Run-FNIRS.ps1  Windows GUI 启动、虚拟环境及依赖准备
 Run-Console.bat                保留原有命令行交互入口
-local_gui.py / web/index.html 本地网页、文件导入及后台分析调度
+local_gui.py / web/index.html 本地服务、网页结构及后台分析调度
+web/app.js                   文件选择、参数设置及分析操作
+web/i18n.js / locales.json    六语言字典、界面切换及偏好保存
 web/results.js / results.css  估时、运行记录、FOI 图表和可切换 IBC 曲线
 runtime_estimate.py            设备短测、工作规模估算和本机历史校正
 run_store.py                   持久化记录、结果读取及 Windows 回收站删除
@@ -220,6 +230,7 @@ tests/                        人工合成数据测试和计算一致性测试
 ALGORITHM_SOURCE.json         来源提交及数值模块文件哈希
 NOTICE.md / licenses/         来源与已有第三方许可说明
 .runtime/runs/                本机运行记录及日志（长期保留，不入 Git）
+.runtime/preferences.json     本机语言偏好（不入 Git）
 .venv/ / .runtime/            环境、估时缓存及测试临时文件（不入 Git）
 ```
 
@@ -247,6 +258,8 @@ NOTICE.md / licenses/         来源与已有第三方许可说明
 
 实际验证记录保存在 `VALIDATION.md`。修改参数、输入格式、安装方式或输出字段时，请同步修改本 README 和相关测试。
 
+界面新增文案请统一添加至 `web/locales.json` 的六种语言，并使用 `t(key, parameters)` 或 HTML 的 `data-i18n` 引用。六份字典须保持相同键名及 `{parameter}` 占位符；`tests/test_i18n.py` 检查一致性、界面引用及偏好保存。维护 JavaScript 时还可运行 `node --check web/app.js`、`node --check web/i18n.js`、`node --check web/results.js`；Node 仅用于开发检查，不是用户运行依赖。
+
 2026-12-02 已通过真实示例的完整网页流程：2 组 × 4 份文件、33 通道、每组 6 个人员配对，共 13,068 条 IBC 曲线及 500 次 FOI 抽样，状态均为 `finished`。本机实测约 31 分 14 秒，进程峰值工作集约 8.55 GiB；这是此次数据和机器的记录，不是其他电脑的性能承诺。优化保留原算法和全部输入范围，精确一致性对照见 [OPTIMIZATION.md](OPTIMIZATION.md)。
 
 ## English quick start
@@ -255,6 +268,13 @@ Install 64-bit Python 3.11 and enable **Add python.exe to PATH**. On Windows,
 double-click `Run-FNIRS.bat`: the first run creates `.venv` and installs the three
 pinned packages in `requirements.txt`, then opens the local web GUI. Later runs
 work offline. No Node.js or Tkinter installation is required.
+
+Choose **English** from the language menu at the top right. The GUI also supports
+Simplified Chinese, Traditional Chinese, Japanese, Thai and Korean. Switching
+language preserves selected files, settings and chart selections. Your choice
+is saved locally across restarts, including changes to the local server port.
+File names, user-entered names, result JSON fields and technical logs retain
+their original content. Translations are bundled for offline use.
 
 Create and rename Groups in the GUI. Select at least two synchronized `.nirs`
 or preprocessed Homer `.mat` files per group. Each row is a Signal (`Input_1`,
