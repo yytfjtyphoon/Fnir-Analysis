@@ -2,13 +2,23 @@
 
 **中文** | [English](README.md)
 
-**开发者：HUANG Zepeng** · [zepenghuang@cuhk.edu.hk](mailto:zepenghuang@cuhk.edu.hk)
-
 用于本地 fNIRS hyperscanning 分析的 Python 程序，提供网页界面与命令行入口。从 `.nirs` / Homer `.mat` 文件计算 IBC 与 FOI，查看结果图，并导出完整 JSON。
 
 [![Windows / macOS checks](https://github.com/yytfjtyphoon/Fnir-Analysis/actions/workflows/launchers.yml/badge.svg?branch=master)](https://github.com/yytfjtyphoon/Fnir-Analysis/actions/workflows/launchers.yml?query=branch%3Amaster)
 
-[安装](#installation) · [使用说明](docs/user-guide.zh-CN.md) · [核心模块](#modules) · [论文与引用](#citation) · [问题反馈](https://github.com/yytfjtyphoon/Fnir-Analysis/issues)
+[论文与开发者](#citation) · [安装](#installation) · [使用说明](docs/user-guide.zh-CN.md) · [核心模块](#modules) · [问题反馈](https://github.com/yytfjtyphoon/Fnir-Analysis/issues)
+
+<a id="citation"></a>
+
+## 论文与开发者
+
+在研究中使用本项目时，请引用以下论文：
+
+> Zhou, X., Ng, F.F.Y. & Wong, P.C.M. Addressing arbitrary choices of frequency band of interest in fNIRS hyperscanning. *Scientific Reports* **16**, 19400 (2026). https://doi.org/10.1038/s41598-026-50540-z
+
+[阅读论文](https://doi.org/10.1038/s41598-026-50540-z) · [引用元数据（CITATION.cff）](CITATION.cff)
+
+**开发者：HUANG Zepeng** · [zepenghuang@cuhk.edu.hk](mailto:zepenghuang@cuhk.edu.hk)
 
 ## 主要功能
 
@@ -85,16 +95,6 @@ bash Run-FNIRS.command
 | [`bootstrap.py`](bootstrap.py) / [`main.py`](main.py) | 环境准备与命令行入口 |
 
 Windows 默认使用优化计算路径，macOS 使用原库参考路径。执行差异及验证范围见[算法说明](docs/user-guide.zh-CN.md#algorithm)与[验证记录](VALIDATION.md)。
-
-<a id="citation"></a>
-
-## 论文与引用
-
-在研究中使用本项目时，请引用以下论文：
-
-> Zhou, X., Ng, F.F.Y. & Wong, P.C.M. Addressing arbitrary choices of frequency band of interest in fNIRS hyperscanning. *Scientific Reports* **16**, 19400 (2026). https://doi.org/10.1038/s41598-026-50540-z
-
-[阅读论文](https://doi.org/10.1038/s41598-026-50540-z) · [引用元数据（CITATION.cff）](CITATION.cff)
 
 ## 参与贡献
 

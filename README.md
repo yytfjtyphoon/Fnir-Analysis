@@ -2,13 +2,23 @@
 
 [中文](README.zh-CN.md) | **English**
 
-**Developer: HUANG Zepeng** · [zepenghuang@cuhk.edu.hk](mailto:zepenghuang@cuhk.edu.hk)
-
 A Python application for local fNIRS hyperscanning analysis, with web and command-line interfaces. Compute IBC and FOI from `.nirs` / Homer `.mat` files, inspect result charts, and export complete JSON results.
 
 [![Windows / macOS checks](https://github.com/yytfjtyphoon/Fnir-Analysis/actions/workflows/launchers.yml/badge.svg?branch=master)](https://github.com/yytfjtyphoon/Fnir-Analysis/actions/workflows/launchers.yml?query=branch%3Amaster)
 
-[Installation](#installation) · [User guide](docs/user-guide.en.md) · [Core modules](#modules) · [Publication and citation](#citation) · [Report an issue](https://github.com/yytfjtyphoon/Fnir-Analysis/issues)
+[Publication and developer](#citation) · [Installation](#installation) · [User guide](docs/user-guide.en.md) · [Core modules](#modules) · [Report an issue](https://github.com/yytfjtyphoon/Fnir-Analysis/issues)
+
+<a id="citation"></a>
+
+## Publication and Developer
+
+If you use this project in your research, please cite the following publication:
+
+> Zhou, X., Ng, F.F.Y. & Wong, P.C.M. Addressing arbitrary choices of frequency band of interest in fNIRS hyperscanning. *Scientific Reports* **16**, 19400 (2026). https://doi.org/10.1038/s41598-026-50540-z
+
+[Read the article](https://doi.org/10.1038/s41598-026-50540-z) · [Citation metadata (CITATION.cff)](CITATION.cff)
+
+**Developer: HUANG Zepeng** · [zepenghuang@cuhk.edu.hk](mailto:zepenghuang@cuhk.edu.hk)
 
 ## Features
 
@@ -85,16 +95,6 @@ Full Chinese edition: [Chinese overview](README.zh-CN.md) · [Chinese user guide
 | [`bootstrap.py`](bootstrap.py) / [`main.py`](main.py) | Environment setup and command-line entry point |
 
 Windows uses an optimized calculation path by default; macOS uses the original library's reference path. Execution differences and validation scope are described in the [algorithm guide](docs/user-guide.en.md#algorithm) and [validation records](VALIDATION.md).
-
-<a id="citation"></a>
-
-## Publication and Citation
-
-If you use this project in your research, please cite the following publication:
-
-> Zhou, X., Ng, F.F.Y. & Wong, P.C.M. Addressing arbitrary choices of frequency band of interest in fNIRS hyperscanning. *Scientific Reports* **16**, 19400 (2026). https://doi.org/10.1038/s41598-026-50540-z
-
-[Read the article](https://doi.org/10.1038/s41598-026-50540-z) · [Citation metadata (CITATION.cff)](CITATION.cff)
 
 ## Contributing
 
