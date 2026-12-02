@@ -1,31 +1,31 @@
 # fNIRS Hyperscanning
 
-**中文** | [English](README.en.md)
+[中文](README.zh-CN.md) | **English**
 
-**开发者：HUANG Zepeng** · [zepenghuang@cuhk.edu.hk](mailto:zepenghuang@cuhk.edu.hk)
+**Developer: HUANG Zepeng** · [zepenghuang@cuhk.edu.hk](mailto:zepenghuang@cuhk.edu.hk)
 
-用于本地 fNIRS hyperscanning 分析的 Python 程序，提供网页界面与命令行入口。从 `.nirs` / Homer `.mat` 文件计算 IBC 与 FOI，查看结果图，并导出完整 JSON。
+A Python application for local fNIRS hyperscanning analysis, with web and command-line interfaces. Compute IBC and FOI from `.nirs` / Homer `.mat` files, inspect result charts, and export complete JSON results.
 
 [![Windows / macOS checks](https://github.com/yytfjtyphoon/Fnir-Analysis/actions/workflows/launchers.yml/badge.svg?branch=master)](https://github.com/yytfjtyphoon/Fnir-Analysis/actions/workflows/launchers.yml?query=branch%3Amaster)
 
-[安装](#installation) · [使用说明](docs/user-guide.zh-CN.md) · [核心模块](#modules) · [论文与引用](#citation) · [问题反馈](https://github.com/yytfjtyphoon/Fnir-Analysis/issues)
+[Installation](#installation) · [User guide](docs/user-guide.en.md) · [Core modules](#modules) · [Publication and citation](#citation) · [Report an issue](https://github.com/yytfjtyphoon/Fnir-Analysis/issues)
 
-## 主要功能
+## Features
 
-- **本地分析**：数据仅在本机处理，服务监听 `127.0.0.1`；环境就绪后支持离线使用。
-- **文件与参数配置**：设置 Group / Signal、配对、Channels、Chromophore 及 FOI 参数；本地导入不设单文件大小上限。
-- **结果与运行记录**：提供设备估时、运行进度、FOI 图表、可选择的 IBC 曲线、JSON 下载及持久化历史记录。
-- **多语言界面**：简体中文、繁體中文、English、日本語、ไทย、한국어，可在网页右上角切换。
+- **Local analysis:** Data are processed on the local computer. The server listens on `127.0.0.1`; analysis can run offline once the environment is ready.
+- **File and parameter configuration:** Set Group / Signal assignments, pairs, Channels, Chromophore and FOI parameters. Local imports have no application-level per-file size limit.
+- **Results and run history:** View device-based runtime estimates, progress, FOI charts and selectable IBC curves. Download JSON and retain run history across restarts.
+- **Multilingual interface:** Switch between 简体中文, 繁體中文, English, 日本語, ไทย and 한국어 from the menu at the top right of the web interface.
 
-![本地运行结果：FOI 概览、显著频段与统计摘要](docs/images/results-zh.jpg)
+![Local results showing the FOI overview, significant bands and summary statistics](docs/images/results-en.jpg)
 
-*本图为 Windows 本地运行截图，来自 CH004、CH005 示例记录的已完成分析。数值仅对应该次输入与参数；示例记录和完整结果 JSON 不随仓库提供。*
+*Screenshot captured from a local Windows run using the CH004 and CH005 example recordings. Values apply only to that input and parameter configuration. Example recordings and complete result JSON are not distributed with the repository.*
 
 <a id="installation"></a>
 
-## 安装
+## Installation
 
-[下载 master 分支 ZIP](https://github.com/yytfjtyphoon/Fnir-Analysis/archive/refs/heads/master.zip)，将完整项目解压至可写目录；或使用 Git：
+[Download the master branch ZIP](https://github.com/yytfjtyphoon/Fnir-Analysis/archive/refs/heads/master.zip) and extract the complete project to a writable directory, or clone it with Git:
 
 ```bash
 git clone --branch master https://github.com/yytfjtyphoon/Fnir-Analysis.git
@@ -34,74 +34,74 @@ cd Fnir-Analysis
 
 ### Windows
 
-适用于 Windows 10/11、64 位 Intel/AMD 设备。
+Supported configuration: Windows 10/11 on 64-bit Intel/AMD hardware.
 
-1. 接通网络，双击 **`Run-FNIRS.bat`**。
-2. 启动器检查 Python 和依赖；缺少兼容 Python 时自动安装，缺失、版本不符或损坏的依赖自动补装或修复。
-3. 检查完成后自动打开网页。分析期间保持启动窗口开启。
+1. Connect to the Internet and double-click **`Run-FNIRS.bat`**.
+2. The launcher checks Python and dependencies, installs a compatible Python if required, and installs or repairs missing, incompatible or unusable dependencies.
+3. The web interface opens when checks finish. Keep the launcher window open during analysis.
 
 ### macOS
 
-适用于 macOS 12 或更新版本、Apple Silicon 或 Intel 设备。
+Supported configuration: macOS 12 or later on Apple Silicon or Intel hardware.
 
-1. 如尚未安装标准 64 位 Python 3.10–3.13，先按[安装说明](docs/user-guide.zh-CN.md#macos)安装官方 universal2 Python，并运行安装器附带的 `Install Certificates.command`。
-2. 接通网络，双击 **`Run-FNIRS.command`**。启动器检查并配置依赖，随后打开网页。
-3. 若无法通过双击启动，在项目目录的终端执行：
+1. If standard 64-bit Python 3.10–3.13 is not installed, follow the [installation instructions](docs/user-guide.en.md#macos) to install official universal2 Python and run the supplied `Install Certificates.command`.
+2. Connect to the Internet and double-click **`Run-FNIRS.command`**. The launcher checks and prepares dependencies, then opens the web interface.
+3. If double-clicking is unavailable, open Terminal in the project directory and run:
 
 ```bash
 bash Run-FNIRS.command
 ```
 
-两种系统均使用项目专用 `.venv`。后续启动时，已满足要求的依赖跳过安装。用户运行无需 Node.js、MATLAB 或 LaTeX；下载 ZIP 的用户也无需安装 Git。完整要求与故障处理见[使用说明](docs/user-guide.zh-CN.md#requirements)。
+Both platforms use a project-specific `.venv`. Subsequent launches skip installation when dependencies meet the requirements. Node.js, MATLAB and LaTeX are not required to run the application; Git is also unnecessary when using the ZIP download. See the [user guide](docs/user-guide.en.md#requirements) for complete requirements and troubleshooting.
 
-## 使用说明
+## Documentation
 
-选择文件并配置 **Group / Signal** → **下一步** 设置参数 → 核对文件与预计用时 → **开始分析** → 查看结果图或下载 JSON。
+Select files and configure **Group / Signal** → choose **Next** to set parameters → review files and estimated time → **Start analysis** → inspect result charts or download JSON.
 
-运行记录保存在本机，重启后可继续查看，通过 **删除** 按钮自行管理。网页导入按 1 MiB 分块写入；大文件也可预先放入 `input/`，通过 **导入 input 文件夹** 直接使用，避免生成额外的导入副本。
+Run history is stored locally and remains available after restarting. Use **Delete** to manage results. The server imports files in 1 MiB chunks. Large files can also be placed in `input/` and accessed through **Import input folder**, avoiding additional imported copies.
 
-| 文档 | 内容 |
+| Document | Contents |
 |---|---|
-| [完整使用说明](docs/user-guide.zh-CN.md) | Windows / macOS 安装、逐步操作与真实界面截图 |
-| [输入与分组](docs/user-guide.zh-CN.md#groups) | Group / Signal 对应关系及[输入格式](docs/user-guide.zh-CN.md#input) |
-| [结果与输出](docs/user-guide.zh-CN.md#results) | 估时、图表、历史记录及 [JSON 字段](docs/user-guide.zh-CN.md#output) |
-| [命令行与重复运行](docs/user-guide.zh-CN.md#cli) | 文本交互、固定参数配置与重复分析 |
-| [算法流程与适用范围](docs/user-guide.zh-CN.md#algorithm) | 处理流程、统计约定与适用限制 |
-| [优化说明](OPTIMIZATION.md) / [验证记录](VALIDATION.md) | 性能优化依据、数值一致性与实际验证范围 |
+| [Complete user guide](docs/user-guide.en.md) | Windows / macOS installation, step-by-step instructions and actual interface screenshots |
+| [Input grouping](docs/user-guide.en.md#groups) | Group / Signal mappings and [input formats](docs/user-guide.en.md#input) |
+| [Results and output](docs/user-guide.en.md#results) | Runtime estimates, charts, history and [JSON fields](docs/user-guide.en.md#output) |
+| [Command-line execution](docs/user-guide.en.md#cli) | Console interaction, fixed configurations and repeated analyses |
+| [Algorithm workflow and scope](docs/user-guide.en.md#algorithm) | Processing steps, statistical conventions and limitations |
+| [Optimization notes](OPTIMIZATION.md) / [Validation records](VALIDATION.md) | Performance rationale, numerical equivalence and validation scope; technical records in Chinese |
 
-完整英文版入口：[English overview](README.en.md) · [English user guide](docs/user-guide.en.md)。
+Full Chinese edition: [Chinese overview](README.zh-CN.md) · [Chinese user guide](docs/user-guide.zh-CN.md).
 
 <a id="modules"></a>
 
-## 核心模块
+## Core Modules
 
-| 模块 | 职责 |
+| Module | Responsibility |
 |---|---|
-| [`fhsf/`](fhsf/) | 输入读取、预处理、小波、IBC 与 FOI 数值算法 |
-| [`pipeline.py`](pipeline.py) | 本地分组、输入检查、算法调用与 JSON 输出 |
-| [`compact_ibc.py`](compact_ibc.py) / [`execution.py`](execution.py) | 计算调度、缓存与并行选项 |
-| [`local_gui.py`](local_gui.py) / [`web/`](web/) | 本地网页服务、参数表单、六语言界面与结果图 |
-| [`runtime_estimate.py`](runtime_estimate.py) / [`run_store.py`](run_store.py) | 设备估时与运行记录管理 |
-| [`bootstrap.py`](bootstrap.py) / [`main.py`](main.py) | 环境准备与命令行入口 |
+| [`fhsf/`](fhsf/) | Input loading, preprocessing, wavelets, IBC and FOI numerical algorithms |
+| [`pipeline.py`](pipeline.py) | Local grouping, input validation, algorithm invocation and JSON output |
+| [`compact_ibc.py`](compact_ibc.py) / [`execution.py`](execution.py) | Computation scheduling, caching and parallel options |
+| [`local_gui.py`](local_gui.py) / [`web/`](web/) | Local web service, configuration forms, six interface languages and result charts |
+| [`runtime_estimate.py`](runtime_estimate.py) / [`run_store.py`](run_store.py) | Runtime estimation and persistent run management |
+| [`bootstrap.py`](bootstrap.py) / [`main.py`](main.py) | Environment setup and command-line entry point |
 
-Windows 默认使用优化计算路径，macOS 使用原库参考路径。执行差异及验证范围见[算法说明](docs/user-guide.zh-CN.md#algorithm)与[验证记录](VALIDATION.md)。
+Windows uses an optimized calculation path by default; macOS uses the original library's reference path. Execution differences and validation scope are described in the [algorithm guide](docs/user-guide.en.md#algorithm) and [validation records](VALIDATION.md).
 
 <a id="citation"></a>
 
-## 论文与引用
+## Publication and Citation
 
-在研究中使用本项目时，请引用以下论文：
+If you use this project in your research, please cite the following publication:
 
 > Zhou, X., Ng, F.F.Y. & Wong, P.C.M. Addressing arbitrary choices of frequency band of interest in fNIRS hyperscanning. *Scientific Reports* **16**, 19400 (2026). https://doi.org/10.1038/s41598-026-50540-z
 
-[阅读论文](https://doi.org/10.1038/s41598-026-50540-z) · [引用元数据（CITATION.cff）](CITATION.cff)
+[Read the article](https://doi.org/10.1038/s41598-026-50540-z) · [Citation metadata (CITATION.cff)](CITATION.cff)
 
-## 参与贡献
+## Contributing
 
-可通过 [Issues](https://github.com/yytfjtyphoon/Fnir-Analysis/issues) 报告问题或提出建议，请注明操作系统、Python 版本、复现步骤及相关错误信息。
+Use [Issues](https://github.com/yytfjtyphoon/Fnir-Analysis/issues) to report problems or suggest improvements. Include the operating system, Python version, reproduction steps and relevant error messages.
 
-代码贡献请 Fork 仓库，在独立分支修改并提交 Pull Request。提交前执行[验证章节](docs/user-guide.zh-CN.md#validation)中的检查，并同步更新中英文文档。运行依赖列于 [`requirements.txt`](requirements.txt)。
+To contribute code, fork the repository, make changes on a separate branch and submit a Pull Request. Run the checks in the [validation section](docs/user-guide.en.md#validation) and update both language editions before submitting. Runtime dependencies are listed in [`requirements.txt`](requirements.txt).
 
-## 算法来源与许可
+## Algorithm Source and Licensing
 
-数值算法源自 `fnir-backend` 的 hyperscanning 流程；来源版本与文件哈希见 [`ALGORITHM_SOURCE.json`](ALGORITHM_SOURCE.json)。来源说明及已有第三方许可见 [`NOTICE.md`](NOTICE.md) 与 [`licenses/`](licenses/)。本仓库尚未指定项目级开源许可证。
+The numerical algorithms originate from the hyperscanning workflow in `fnir-backend`. Source revisions and file hashes are recorded in [`ALGORITHM_SOURCE.json`](ALGORITHM_SOURCE.json). Attribution and existing third-party notices are provided in [`NOTICE.md`](NOTICE.md) and [`licenses/`](licenses/). No project-wide open-source license has been assigned to this repository.
